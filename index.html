@@ -14,7 +14,7 @@ h1{color:#fff!important}
 @media(max-width:500px){.zh-visual{padding:25px 18px}.zh-visual-grid{grid-template-columns:1fr}.zh-visual-tile{min-height:130px}}
 
 /* Bing-inspired Zuri search homepage */
-.zh-bing-hero{min-height:650px;align-items:flex-start;background-image:linear-gradient(180deg,#061d3466 0%,#061d3424 38%,#061d34b8 100%),url('img/carousel-1.jpg');background-position:center;background-size:cover;padding:72px 0 22px}
+.zh-bing-hero{position:relative;isolation:isolate;min-height:650px;align-items:flex-start;background-image:linear-gradient(180deg,#061d3466 0%,#061d3424 38%,#061d34b8 100%),url('img/carousel-1.jpg');background-position:center;background-size:cover;padding:72px 0 22px}
 .zh-bing-hero:after{display:none}
 .zh-bing-content{text-align:center;position:relative;z-index:3}
 .zh-bing-kicker{display:inline-flex;align-items:center;gap:10px;color:#fff;font-size:12px;font-weight:900;letter-spacing:2.4px;text-shadow:0 2px 12px #061d34}
@@ -44,6 +44,20 @@ h1{color:#fff!important}
 @media(max-width:800px){.zh-bing-hero{min-height:640px;padding-top:55px}.zh-bing-shortcuts{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.zh-bing-hero{padding-top:42px;min-height:690px}.zh-bing-hero h1{font-size:39px}.zh-bing-subtitle{font-size:15px!important}.zh-search-form{height:60px;padding-left:16px}.zh-search-form button{width:46px;height:46px;flex-basis:46px}.zh-search-form input{font-size:14px}.zh-search-tabs{gap:6px;margin-bottom:24px}.zh-search-tabs a{padding:8px 10px;font-size:11px}.zh-bing-shortcuts{gap:9px}.zh-bing-shortcuts a{grid-template-columns:40px 1fr;padding:12px 10px;column-gap:8px}.zh-bing-shortcuts a>span{width:38px;height:38px;font-size:17px}.zh-bing-shortcuts b{font-size:12px}.zh-bing-shortcuts small{font-size:11px}}
 
+
+/* Rotating 10-image homepage carousel */
+.zh-bing-hero{background-image:linear-gradient(180deg,#061d3466 0%,#061d3424 38%,#061d34b8 100%);background-color:#061d34}
+.zh-bing-hero:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--zuri-slide-image,url('img/carousel-1.jpg'));background-position:center;background-size:cover;opacity:1;transform:scale(1.015);transition:opacity .65s ease,transform 5s ease}
+.zh-bing-hero.zh-slide-changing:before{opacity:.35;transform:scale(1.045)}
+.zh-carousel-controls{position:absolute;z-index:5;left:0;right:0;bottom:18px;display:flex;align-items:center;justify-content:center;gap:14px}
+.zh-carousel-arrow{width:38px;height:38px;border:1px solid #ffffff9c;border-radius:50%;background:#061d3470;color:#fff;display:grid;place-items:center;cursor:pointer}
+.zh-carousel-arrow:hover{background:#ffbd19;color:#061d34;border-color:#ffbd19}
+.zh-carousel-dots{display:flex;align-items:center;gap:8px}
+.zh-carousel-dot{width:8px;height:8px;border:0;border-radius:50%;padding:0;background:#ffffff88;cursor:pointer}
+.zh-carousel-dot[aria-current="true"]{width:23px;border-radius:8px;background:#ffbd19}
+.zh-carousel-status{position:absolute;right:22px;bottom:24px;color:#fff;font-size:12px;font-weight:800;text-shadow:0 2px 8px #061d34}
+@media(max-width:600px){.zh-carousel-controls{bottom:12px}.zh-carousel-status{right:12px;bottom:18px}}
+@media(prefers-reduced-motion:reduce){.zh-bing-hero:before{transition:none;transform:none}}
 </style><link rel="icon" type="image/png" href="img/ogo.png"><link rel="apple-touch-icon" href="img/ogo.png">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
@@ -131,6 +145,12 @@ h1{color:#fff!important}
       <a href="contact.html"><span><i class="fa fa-envelope"></i></span><b>Contact Us</b><small>Get in touch</small></a>
     </div>
   </div>
+  <div class="zh-carousel-controls" aria-label="Homepage image carousel controls">
+    <button class="zh-carousel-arrow" type="button" id="zuriSlidePrev" aria-label="Previous image"><i class="fa fa-chevron-left"></i></button>
+    <div class="zh-carousel-dots" id="zuriSlideDots" aria-label="Choose homepage image"></div>
+    <button class="zh-carousel-arrow" type="button" id="zuriSlideNext" aria-label="Next image"><i class="fa fa-chevron-right"></i></button>
+  </div>
+  <span class="zh-carousel-status" id="zuriSlideStatus" aria-live="polite">1 / 10</span>
 </header><div class="zh-marquee"><div class="zh-track"><span>ROAD FREIGHT</span><b>✦</b><span>MINING LOGISTICS</span><b>✦</b><span>FLEET SOLUTIONS</span><b>✦</b><span>TRUCK REPAIRS</span><b>✦</b><span>ECU DIAGNOSTICS</span><b>✦</b><span>PROCUREMENT</span><b>✦</b><span>ROAD FREIGHT</span><b>✦</b><span>MINING LOGISTICS</span><b>✦</b><span>FLEET SOLUTIONS</span><b>✦</b><span>TRUCK REPAIRS</span><b>✦</b><span>ECU DIAGNOSTICS</span><b>✦</b><span>PROCUREMENT</span></div></div><main><section class="zh-wrap"><div class="zh-split"><div><div class="zh-kicker">ABOUT ZURI LOGISTICS GROUP</div><h2 class="zh-title">Moving Your Business Forward.</h2><p class="zh-lead">Zuri Logistics Group is a logistics and sourcing business supporting transport, fleet, mining, technical service and supply-chain requirements. We focus on practical coordination, clear communication and solutions shaped around each customer's needs.</p><a class="zh-btn" href="about.html">Learn More About Us <i class="fa fa-arrow-right ms-2"></i></a></div><img src="img/about.jpg" alt="Logistics operations"></div></section><section style="background:#f4f7fa"><div class="zh-wrap"><div class="zh-kicker">WHAT WE DO</div><h2 class="zh-title">Services designed around your operation.</h2><p class="zh-lead">Explore our core service areas and contact us to discuss scope, location, timing and availability.</p><div class="zh-grid"><a class="zh-card text-decoration-none" href="service.html"><i class="fa fa-truck"></i><h3>Truck Transportation</h3><p>Road freight coordination for commercial cargo and business deliveries.</p><span class="d-inline-block mt-3 fw-bold" style="color:#946900">Explore service →</span></a><a class="zh-card text-decoration-none" href="mining.html"><i class="fa fa-industry"></i><h3>Mining Logistics</h3><p>Mining and industrial transport support for demanding operations.</p><span class="d-inline-block mt-3 fw-bold" style="color:#946900">Explore service →</span></a><a class="zh-card text-decoration-none" href="repairs.html"><i class="fa fa-gears"></i><h3>Truck Repairs & Maintenance</h3><p>Repair and maintenance enquiries for commercial vehicles.</p><span class="d-inline-block mt-3 fw-bold" style="color:#946900">Explore service →</span></a><a class="zh-card text-decoration-none" href="repairs.html"><i class="fa fa-microchip"></i><h3>ECU Diagnostics & Programming</h3><p>Electronic diagnostics and ECU support for commercial vehicles.</p><span class="d-inline-block mt-3 fw-bold" style="color:#946900">Explore service →</span></a><a class="zh-card text-decoration-none" href="fleet.html"><i class="fa fa-truck-ramp-box"></i><h3>Fleet Rental</h3><p>Truck rental and transport capacity enquiries, subject to availability.</p><span class="d-inline-block mt-3 fw-bold" style="color:#946900">Explore service →</span></a><a class="zh-card text-decoration-none" href="sourcing.html"><i class="fa fa-boxes-stacked"></i><h3>Sourcing & Procurement</h3><p>Parts, equipment and supplier sourcing for business requirements.</p><span class="d-inline-block mt-3 fw-bold" style="color:#946900">Explore service →</span></a></div></div></section><section class="zh-wrap"><div class="zh-visual"><div class="zh-visual-head"><div class="zh-eyebrow">ONE CONNECTED SERVICE NETWORK</div><h2>From the first enquiry to the final delivery.</h2><p>Explore how Zuri brings transport coordination, mining support, fleet solutions and technical services together around your operational requirements.</p></div><div class="zh-visual-grid">
 <div class="zh-visual-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 14h25v20H4zM29 21h9l6 7v6H29z"/><circle cx="14" cy="36" r="4"/><circle cx="36" cy="36" r="4"/><path d="M34 21v7h10"/></svg><b>Freight movement</b><span>Route, cargo and delivery coordination</span><div class="zh-visual-line"></div></div>
 <div class="zh-visual-tile"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40h38M9 40V22l8-6v24M17 40V10l8-5 8 5v30M33 40V20l7-5v25"/><path d="M13 26h1m8-10h1m8 0h1m7 10h1"/></svg><b>Mining operations</b><span>Industrial and project logistics support</span><div class="zh-visual-line"></div></div>
@@ -159,4 +179,54 @@ h1{color:#fff!important}
  document.addEventListener("click",e=>{if(!form.contains(e.target))panel.classList.remove("open")});
 })();
 </script>
+
+<script>
+(function(){
+ const hero=document.querySelector('.zh-bing-hero');
+ const dots=document.getElementById('zuriSlideDots');
+ const status=document.getElementById('zuriSlideStatus');
+ const prev=document.getElementById('zuriSlidePrev');
+ const next=document.getElementById('zuriSlideNext');
+ if(!hero||!dots||!status||!prev||!next)return;
+ const slides=[
+  'img/carousel-1.jpg',
+  'img/carousel-2.jpg',
+  'img/carousel-3.jpg',
+  'img/carousel-4.jpg',
+  'img/carousel-5.jpg',
+  'img/carousel-6.jpg',
+  'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=2000&q=85',
+  'https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&w=2000&q=85',
+  'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=85',
+  'https://images.unsplash.com/photo-1567789884554-0b844b597180?auto=format&fit=crop&w=2000&q=85'
+ ];
+ let current=0,timer=null;
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ slides.forEach((src,index)=>{
+  const img=new Image();img.src=src;
+  const dot=document.createElement('button');
+  dot.type='button';dot.className='zh-carousel-dot';dot.setAttribute('aria-label','Show image '+(index+1));
+  dot.addEventListener('click',()=>show(index,true));dots.appendChild(dot);
+ });
+ function show(index,reset){
+  current=(index+slides.length)%slides.length;
+  hero.style.setProperty('--zuri-slide-image','url("'+slides[current]+'")');
+  hero.classList.remove('zh-slide-changing');
+  void hero.offsetWidth;
+  hero.classList.add('zh-slide-changing');
+  dots.querySelectorAll('button').forEach((dot,i)=>dot.setAttribute('aria-current',i===current?'true':'false'));
+  status.textContent=(current+1)+' / '+slides.length;
+  if(reset)restart();
+ }
+ function restart(){if(timer)clearInterval(timer);if(!reduced)timer=setInterval(()=>show(current+1,false),5000)}
+ prev.addEventListener('click',()=>show(current-1,true));
+ next.addEventListener('click',()=>show(current+1,true));
+ hero.addEventListener('mouseenter',()=>{if(timer)clearInterval(timer)});
+ hero.addEventListener('mouseleave',restart);
+ hero.addEventListener('focusin',()=>{if(timer)clearInterval(timer)});
+ hero.addEventListener('focusout',restart);
+ show(0,false);restart();
+})();
+</script>
+
 </body></html>
