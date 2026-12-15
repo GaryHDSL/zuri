@@ -11,7 +11,7 @@ export async function onRequestPost({ request, env }) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: true, message: "If an account exists for that email, a password reset link will be sent shortly." });
   // Do not reveal whether the email exists.
   const generic = { ok: true, message: "If an account exists for that email, a password reset link will be sent shortly." };
-  if (!env.CF_EMAIL_API_TOKEN) return json({ ok: false, error: "Password recovery email is not configured yet." }, 503);
+  if (!env.RESEND_API_KEY) return json({ ok: false, error: "Password recovery email is not configured yet." }, 503);
   const user = await env.DB.prepare("SELECT id,email,name FROM users WHERE email = ? COLLATE NOCASE").bind(email).first();
   if (!user) return json(generic);
   const recent = await env.DB.prepare("SELECT id FROM password_reset_tokens WHERE user_id = ? AND created_at > datetime('now','-1 minute') LIMIT 1").bind(user.id).first();
@@ -26,13 +26,13 @@ export async function onRequestPost({ request, env }) {
   const text = `Hello ${user.name || "there"},\n\nWe received a request to reset your Zuri account password. Use this one-time link within 30 minutes:\n${resetUrl.href}\n\nIf you did not request this, you can ignore this email. Your password will not change.\n\nZuri Logistics Group`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#102b45"><h2>Reset your Zuri password</h2><p>Hello ${String(user.name || "there").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))},</p><p>We received a request to reset your Zuri account password.</p><p><a href="${resetUrl.href}" style="display:inline-block;background:#ffbd19;color:#061d34;padding:13px 20px;border-radius:7px;text-decoration:none;font-weight:bold">Reset password</a></p><p>This one-time link expires in 30 minutes.</p><p>If you did not request this, ignore this email. Your password will not change.</p><p>Zuri Logistics Group</p></div>`;
   try {
-    const sent = await fetch("https://api.cloudflare.com/client/v4/accounts/91dc1d9a37ae5ee2e88f2b94ae94b153/email/sending/send", {
+    const sent = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { "authorization": `Bearer ${env.CF_EMAIL_API_TOKEN}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: "Zuri Logistics Group <sales@zurilogisticsgroup.co.za>", to: [user.email], subject, text, html })
+      headers: { "authorization": `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: "Zuri Logistics Group <password-reset@mail.zurilogisticsgroup.co.za>", to: [user.email], subject, text, html })
     });
     const result = await sent.json().catch(() => ({}));
-    if (!sent.ok || result.success === false) {
+    if (!sent.ok || result.error) {
       await env.DB.prepare("UPDATE password_reset_tokens SET used_at = datetime('now') WHERE token_hash = ?").bind(tokenHash).run();
       return json({ ok: false, error: "We could not send the reset email. Please try again later." }, 502);
     }
