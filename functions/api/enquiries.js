@@ -7,7 +7,7 @@ const clean = (value, max = 2000) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return json({ ok: false, error: "Database is not configured." }, 503);
+  if (!env.zuri) return json({ ok: false, error: "Database is not configured." }, 503);
 
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) {
@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    await env.DB.prepare(
+    await env.zuri.prepare(
       "INSERT INTO enquiries (id, form_type, name, email, phone, company, service, details, payload_json, source_page) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       crypto.randomUUID(), formType, name, email, phone, company, service,

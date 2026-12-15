@@ -2,9 +2,9 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 export async function onRequestPost({ request, env }) {
   const raw = request.headers.get("Cookie") || "", token = raw.split(";").map(x => x.trim()).find(x => x.startsWith("zuri_session="))?.slice(13);
-  if (env.DB && token) {
+  if (env.zuri && token) {
     const hash = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
-    await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(hash).run();
+    await env.zuri.prepare("DELETE FROM sessions WHERE token_hash=?").bind(hash).run();
   }
   return json({ ok: true });
 }

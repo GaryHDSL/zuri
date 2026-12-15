@@ -4,9 +4,9 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 export async function onRequestGet({ env }) {
-  if (!env.DB) return json({ ok: false, error: "Database binding DB is missing." }, 503);
+  if (!env.zuri) return json({ ok: false, error: "Database binding zuri is missing." }, 503);
   try {
-    const result = await env.DB.prepare(
+    const result = await env.zuri.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'enquiries'"
     ).first();
     if (!result) return json({ ok: false, database: "connected", schema: "missing" }, 503);
