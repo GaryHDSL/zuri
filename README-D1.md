@@ -8,6 +8,10 @@ The site is a Cloudflare Pages static site with Pages Functions. The D1 binding 
 - Check the binding: open `/api/health` after the Pages deployment.
 - The migrations create customer accounts and hashed login sessions and add enquiry workflow status.
 
+## Administrator access
+
+The production Cloudflare Pages variable `ADMIN_EMAIL` is configured as `sales@zurilogisticsgroup.co.za`. Register an account using this email address to access `/admin.html`.
+
 ## Required Pages environment variable
 
 Set `ADMIN_EMAIL` in Cloudflare Pages → Settings → Variables and Secrets for Production (and Preview if required). Use the exact email address that should administer the dashboard. Register a customer account with that email to receive admin access. Do not put this email in source code.
