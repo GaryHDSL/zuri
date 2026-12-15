@@ -6,7 +6,7 @@ async function passwordHash(password, salt) {
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 210000 }, key, 256));
 }
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return json({ ok: false, error: "Password reset is temporarily unavailable." }, 503);
+  if (!env.zuri) return json({ ok: false, error: "Password reset is temporarily unavailable." }, 503);
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ ok: false, error: "Invalid request origin." }, 403);
   let body; try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid request." }, 400); }
@@ -15,13 +15,13 @@ export async function onRequestPost({ request, env }) {
   if (!/^[a-f0-9]{64}$/i.test(token)) return json({ ok: false, error: "This reset link is invalid or has expired. Request a new one." }, 400);
   if (password.length < 12 || password.length > 200) return json({ ok: false, error: "Choose a password between 12 and 200 characters." }, 400);
   const tokenHash = await digest(token);
-  const record = await env.DB.prepare("SELECT id,user_id FROM password_reset_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > datetime('now')").bind(tokenHash).first();
+  const record = await env.zuri.prepare("SELECT id,user_id FROM password_reset_tokens WHERE token_hash = ? AND used_at IS NULL AND expires_at > datetime('now')").bind(tokenHash).first();
   if (!record) return json({ ok: false, error: "This reset link is invalid or has expired. Request a new one." }, 400);
-  const claimed = await env.DB.prepare("UPDATE password_reset_tokens SET used_at = datetime('now') WHERE id = ? AND used_at IS NULL AND expires_at > datetime('now')").bind(record.id).run();
+  const claimed = await env.zuri.prepare("UPDATE password_reset_tokens SET used_at = datetime('now') WHERE id = ? AND used_at IS NULL AND expires_at > datetime('now')").bind(record.id).run();
   if (!claimed.meta || claimed.meta.changes !== 1) return json({ ok: false, error: "This reset link has already been used or has expired. Request a new one." }, 400);
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await passwordHash(password, salt);
-  await env.DB.prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?").bind(hash,salt,record.user_id).run();
-  await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(record.user_id).run();
+  await env.zuri.prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?").bind(hash,salt,record.user_id).run();
+  await env.zuri.prepare("DELETE FROM sessions WHERE user_id = ?").bind(record.user_id).run();
   return json({ ok: true, message: "Your password has been reset. Please sign in again." }, 200, { "set-cookie": "zuri_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0" });
 }
