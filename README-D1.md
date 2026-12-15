@@ -1,6 +1,6 @@
 # Zuri Cloudflare D1 setup
 
-The site is a Cloudflare Pages static site with Pages Functions. The D1 binding is named `DB` and points to the existing Cloudflare D1 database `zuri`.
+The site is a Cloudflare Pages static site with Pages Functions. The D1 binding is named `zuri` and points to the existing Cloudflare D1 database `zuri`.
 
 ## Database
 
@@ -19,6 +19,7 @@ Set `ADMIN_EMAIL` in Cloudflare Pages → Settings → Variables and Secrets for
 ## Customer and admin pages
 
 - Customer registration/sign-in: `/account.html`
+- Customer dashboard: `/dashboard.html`
 - Admin enquiry dashboard: `/admin.html`
 - API: `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`, `/api/admin/enquiries`
 
