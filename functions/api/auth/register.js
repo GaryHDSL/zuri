@@ -8,7 +8,7 @@ async function passwordHash(password, salt) {
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 210000 }, key, 256));
 }
 export async function onRequestPost({ request, env }) {
-  if (!env.DB) return json({ ok: false, error: "Database is not configured." }, 503);
+  if (!env.zuri) return json({ ok: false, error: "Database is not configured." }, 503);
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) return json({ ok: false, error: "Invalid request origin." }, 403);
   let body; try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid request." }, 400); }
@@ -19,8 +19,8 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID(), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await passwordHash(password, salt), token = hex(crypto.getRandomValues(new Uint8Array(32)));
   try {
-    await env.DB.prepare("INSERT INTO users (id,name,email,password_hash,password_salt) VALUES (?,?,?,?,?)").bind(id,name,email,hash,salt).run();
-    await env.DB.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(await digest(token),id).run();
+    await env.zuri.prepare("INSERT INTO users (id,name,email,password_hash,password_salt) VALUES (?,?,?,?,?)").bind(id,name,email,hash,salt).run();
+    await env.zuri.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(await digest(token),id).run();
     return json({ ok: true, user: { id, name, email, is_admin: !!env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase() } }, 201, { "set-cookie": cookie(token, 604800) });
   } catch (error) {
     if (String(error).toLowerCase().includes("unique")) return json({ ok: false, error: "An account with this email already exists. Please sign in." }, 409);
