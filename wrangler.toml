@@ -1,0 +1,9 @@
+name = "zuri-logistics"
+compatibility_date = "2026-12-15"
+pages_build_output_dir = "."
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zuri"
+database_id = "21d535da-2486-48b5-9641-1dacb030fefd"
+migrations_dir = "migrations"
