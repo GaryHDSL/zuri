@@ -7,11 +7,19 @@ export async function onRequestGet({ env }) {
   if (!env.zuri) return json({ ok: false, error: "Database binding zuri is missing." }, 503);
   try {
     const result = await env.zuri.prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'enquiries'"
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('enquiries','users','sessions','password_reset_tokens')"
+    ).all();
+    const found = new Set((result.results || []).map(row => row.name));
+    const required = ["enquiries","users","sessions","password_reset_tokens"];
+    const missing = required.filter(name => !found.has(name));
+    if (missing.length) return json({ ok: false, database: "connected", schema: "incomplete", missing }, 503);
+    const migration = await env.zuri.prepare(
+      "SELECT name FROM d1_migrations WHERE name = '0003_password_recovery.sql'"
     ).first();
-    if (!result) return json({ ok: false, database: "connected", schema: "missing" }, 503);
+    if (!migration) return json({ ok: false, database: "connected", schema: "migration-history-incomplete" }, 503);
     return json({ ok: true, database: "connected", schema: "ready" });
-  } catch {
-    return json({ ok: false, error: "Database check failed." }, 503);
+  } catch (error) {
+    console.error("Zuri health check failed", error);
+    return json({ ok: false, error: "Database schema check failed." }, 503);
   }
 }
