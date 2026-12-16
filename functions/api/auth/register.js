@@ -23,7 +23,9 @@ export async function onRequestPost({ request, env }) {
     await env.zuri.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(await digest(token),id).run();
     return json({ ok: true, user: { id, name, email, is_admin: !!env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase() } }, 201, { "set-cookie": cookie(token, 604800) });
   } catch (error) {
-    if (String(error).toLowerCase().includes("unique")) return json({ ok: false, error: "An account with this email already exists. Please sign in." }, 409);
-    return json({ ok: false, error: "We could not create your account. Please try again." }, 500);
+    console.error("Zuri account registration failed", error);
+    const message = String(error || "");
+    if (message.toLowerCase().includes("unique")) return json({ ok: false, error: "An account with this email already exists. Please sign in." }, 409);
+    return json({ ok: false, error: "We could not create your account. Please contact Zuri support and try again later." }, 500);
   }
 }
