@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
     const sent = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "authorization": `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: "Zuri Logistics Group <password-reset@mail.zurilogisticsgroup.co.za>", to: [user.email], subject, text, html })
+      body: JSON.stringify({ from: "Zuri Logistics Group <reset@zurilogisticsgroup.co.za>", to: [user.email], subject, text, html })
     });
     const result = await sent.json().catch(() => ({}));
     if (!sent.ok || result.error) {
