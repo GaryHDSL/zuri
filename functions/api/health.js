@@ -23,3 +23,5 @@ export async function onRequestGet({ env }) {
     return json({ ok: false, error: "Database schema check failed." }, 503);
   }
 }
+
+// Trigger production redeployment after administrator environment correction.
