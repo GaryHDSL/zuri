@@ -19,8 +19,10 @@ export async function onRequestPost({ request, env }) {
   const id = crypto.randomUUID(), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await passwordHash(password, salt), token = hex(crypto.getRandomValues(new Uint8Array(32)));
   try {
-    await env.zuri.prepare("INSERT INTO users (id,name,email,password_hash,password_salt) VALUES (?,?,?,?,?)").bind(id,name,email,hash,salt).run();
-    await env.zuri.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(await digest(token),id).run();
+    await env.zuri.batch([
+      env.zuri.prepare("INSERT INTO users (id,name,email,password_hash,password_salt) VALUES (?,?,?,?,?)").bind(id,name,email,hash,salt),
+      env.zuri.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(await digest(token),id)
+    ]);
     return json({ ok: true, user: { id, name, email, is_admin: !!env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase() } }, 201, { "set-cookie": cookie(token, 604800) });
   } catch (error) {
     console.error("Zuri account registration failed", error);
