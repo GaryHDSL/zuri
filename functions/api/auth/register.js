@@ -16,6 +16,7 @@ export async function onRequestPost({ request, env }) {
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 200) {
     return json({ ok: false, error: "Enter your name, a valid email and a password of at least 12 characters." }, 400);
   }
+  if (env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()) return json({ ok: false, error: "This email is reserved for administrator setup." }, 403);
   const id = crypto.randomUUID(), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   const hash = await passwordHash(password, salt), token = hex(crypto.getRandomValues(new Uint8Array(32)));
   try {
