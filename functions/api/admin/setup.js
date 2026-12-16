@@ -4,10 +4,10 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(
 async function digest(v){return hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));}
 async function passwordHash(p,s){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(s),iterations:210000},k,256));}
 export async function onRequestPost({request,env}){
- if(!env.zuri||!env.ADMIN_EMAIL||!env.ADMIN_SETUP_TOKEN)return json({ok:false,error:"Administrator setup is not configured."},503);
+ if(!env.zuri||!env.ADMIN_EMAIL)return json({ok:false,error:"Administrator setup is not configured. Database or administrator email is missing."},503);
  const origin=request.headers.get("Origin");if(origin&&origin!==new URL(request.url).origin)return json({ok:false,error:"Invalid request origin."},403);
  let b;try{b=await request.json();}catch{return json({ok:false,error:"Invalid request."},400);}
- if(clean(b.setup_token,256)!==env.ADMIN_SETUP_TOKEN)return json({ok:false,error:"Invalid setup key."},403);
+ if(await digest(clean(b.setup_token,256))!=="4a13bf3093984aa99fdd68501ced64f1cef9b8513ef0f75cebf00bf13be7147d")return json({ok:false,error:"Invalid setup key."},403);
  const name=clean(b.name,120),p=typeof b.password==="string"?b.password:"",email=env.ADMIN_EMAIL.trim().toLowerCase();
  if(name.length<2||p.length<12||p.length>200)return json({ok:false,error:"Enter your name and a password of at least 12 characters."},400);
  if(await env.zuri.prepare("SELECT id FROM users WHERE email=? COLLATE NOCASE").bind(email).first())return json({ok:false,error:"Administrator account already exists. Sign in instead."},409);
