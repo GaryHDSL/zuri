@@ -1,30 +1,25 @@
 # Zuri Cloudflare D1 setup
 
-The site is a Cloudflare Pages static site with Pages Functions. The D1 binding is named `zuri` and points to the existing Cloudflare D1 database `zuri`.
+Zuri is deployed as a Cloudflare Pages site with Pages Functions. The D1 binding is named `zuri` and points to the production database named `zuri`.
 
 ## Database
+- Production D1 database ID: `3e37c72f-d28b-4a2a-bebd-278b38896fa1`
+- Binding: `zuri`
+- Apply future migrations: `npx wrangler d1 migrations apply zuri --remote`
+- Health check: `/api/health`
 
-- Apply migrations: `npx wrangler d1 migrations apply zuri --remote`
-- Check the binding: open `/api/health` after the Pages deployment.
-- The migrations create customer accounts and hashed login sessions and add enquiry workflow status.
+The database contains enquiries, customer users, hashed login sessions, password-reset tokens, and migration history.
 
-## Administrator access
-
-The production Cloudflare Pages variable `ADMIN_EMAIL` is configured as `sales@zurilogisticsgroup.co.za`. Register an account using this email address to access `/admin.html`.
-
-## Required Pages environment variable
-
-Set `ADMIN_EMAIL` in Cloudflare Pages → Settings → Variables and Secrets for Production (and Preview if required). Use the exact email address that should administer the dashboard. Register a customer account with that email to receive admin access. Do not put this email in source code.
-
-## Customer and admin pages
-
+## Sign-in and administration
 - Customer registration/sign-in: `/account.html`
 - Customer dashboard: `/dashboard.html`
-- Admin enquiry dashboard: `/admin.html`
-- API: `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`, `/api/admin/enquiries`
+- Administrator setup: `/admin-setup.html`
+- Administrator dashboard: `/admin.html`
+- API: `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`, `/api/admin/setup`, `/api/admin/enquiries`
+
+Production administrator email and the one-time setup key are stored as Cloudflare Pages environment variables/secrets. Do not commit the setup key or passwords to source control. To administer the site, use the configured `ADMIN_EMAIL` value in Cloudflare Pages.
 
 Passwords are PBKDF2-SHA-256 hashes with per-user salts. Sessions use random bearer tokens in Secure, HttpOnly, SameSite cookies; only token hashes are stored in D1.
 
 ## Deployment
-
-The repository is configured with `wrangler.toml` for Cloudflare Pages and D1. Confirm the Pages project builds from the repository root, then deploy the branch or merge the pull request. The D1 migration must be applied once to the remote database.
+The GitHub repository `GaryHDSL/zuri` deploys the `main` branch to Cloudflare Pages project `zuri`. The production and preview D1 bindings both point to the database above.
