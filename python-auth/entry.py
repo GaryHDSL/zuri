@@ -84,7 +84,9 @@ class Default(WorkerEntrypoint):
                 print("Zuri Python auth health check failed", request_id, type(exc).__name__)
                 return json_response({"ok": False, "error": "Database unavailable"}, 503)
 
-        if path not in ("/api/auth/login", "/api/auth/me", "/api/auth/logout"):
+        if path == "/admin-password-reset" and method == "GET":
+            return self.reset_page(request)
+        if path not in ("/api/auth/login", "/api/auth/me", "/api/auth/logout", "/api/auth/password-reset"):
             return json_response({"ok": False, "error": "Not found"}, 404)
 
         if not is_same_origin(request):
@@ -104,6 +106,11 @@ class Default(WorkerEntrypoint):
             if method != "POST":
                 return json_response({"ok": False, "error": "Method not allowed"}, 405)
             return await self.logout(request, request_id)
+
+        if path == "/api/auth/password-reset":
+            if method != "POST":
+                return json_response({"ok": False, "error": "Method not allowed"}, 405)
+            return await self.reset_password(request, request_id)
 
         return json_response({"ok": False, "error": "Not found"}, 404)
 
@@ -211,3 +218,41 @@ class Default(WorkerEntrypoint):
         except Exception as exc:
             print("Zuri Python logout failed", request_id, type(exc).__name__, str(exc)[:300])
             return json_response({"ok": False, "error": "Logout failed", "reference": request_id}, 500)
+
+    def reset_page(self, request):
+        page = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zuri Admin Password Reset</title><style>body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;display:grid;place-items:center;min-height:100vh}.card{background:#fff;padding:32px;border-radius:14px;max-width:420px;width:calc(100% - 48px);box-shadow:0 8px 30px #0001}h1{font-size:22px}input,button{box-sizing:border-box;width:100%;padding:13px;margin:9px 0;border:1px solid #ccd2d8;border-radius:7px;font-size:16px}button{background:#1264c5;color:#fff;border:0;font-weight:bold;cursor:pointer}#msg{font-size:14px;color:#333}</style></head><body><main class="card"><h1>Reset your Zuri password</h1><p>Choose a new password for your administrator account.</p><form id="f"><input id="p" type="password" minlength="12" autocomplete="new-password" placeholder="New password (at least 12 characters)" required><input id="c" type="password" minlength="12" autocomplete="new-password" placeholder="Confirm new password" required><button type="submit">Update password</button></form><p id="msg" role="status"></p></main><script>const token=new URLSearchParams(location.search).get('token')||'';document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const p=document.getElementById('p').value,c=document.getElementById('c').value,m=document.getElementById('msg');if(p!==c){m.textContent='Passwords do not match.';return}if(p.length<12){m.textContent='Use at least 12 characters.';return}try{const r=await fetch('/api/auth/password-reset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token,password:p})});const d=await r.json();m.textContent=d.ok?'Password updated. You can now sign in.':(d.error||'Reset failed. Request a new reset link.');if(d.ok)document.getElementById('f').remove()}catch(_){m.textContent='Could not complete the reset. Please try again.'}});</script></body></html>"""
+        return Response(page, headers={"content-type": "text/html; charset=utf-8", "cache-control": "no-store"})
+
+    async def reset_password(self, request, request_id):
+        try:
+            body = await request.json()
+        except Exception:
+            return json_response({"ok": False, "error": "Invalid request"}, 400)
+        if not isinstance(body, dict):
+            return json_response({"ok": False, "error": "Invalid request"}, 400)
+        token = body.get("token", "")
+        password = body.get("password", "")
+        if not isinstance(token, str) or not isinstance(password, str) or len(token) < 32 or len(password) < 12 or len(password) > 1024:
+            return json_response({"ok": False, "error": "Invalid or expired reset link, or password too short"}, 400)
+        try:
+            reset = await self.env.zuri.prepare(
+                "SELECT id, user_id FROM password_reset_tokens "
+                "WHERE token_hash = ? AND used_at IS NULL AND expires_at > datetime('now')"
+            ).bind(sha256_hex(token)).first()
+            if not reset:
+                return json_response({"ok": False, "error": "Invalid or expired reset link"}, 400)
+            claimed = await self.env.zuri.prepare(
+                "UPDATE password_reset_tokens SET used_at = datetime('now') WHERE id = ? AND used_at IS NULL"
+            ).bind(reset["id"]).run()
+            if not claimed or not claimed.meta or claimed.meta.changes != 1:
+                return json_response({"ok": False, "error": "This reset link has already been used"}, 400)
+            salt = secrets.token_hex(16)
+            digest = password_hash(password, salt)
+            await self.env.zuri.prepare(
+                "UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?"
+            ).bind(digest, salt, reset["user_id"]).run()
+            await self.env.zuri.prepare("DELETE FROM sessions WHERE user_id = ?").bind(reset["user_id"]).run()
+            return json_response({"ok": True, "message": "Password updated. Please sign in again."})
+        except Exception as exc:
+            print("Zuri Python password reset failed", request_id, type(exc).__name__, str(exc)[:300])
+            return json_response({"ok": False, "error": "Password reset failed", "reference": request_id}, 500)
