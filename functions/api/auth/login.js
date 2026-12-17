@@ -18,3 +18,8 @@ export async function onRequestPost({ request, env }) {
   await env.zuri.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(await digest(token),user.id).run();
   return json({ ok: true, user: { id: user.id, name: user.name, email: user.email, is_admin: !!env.ADMIN_EMAIL && user.email === env.ADMIN_EMAIL.trim().toLowerCase() } }, 200, { "set-cookie": `zuri_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800` });
 }
+fetch('/api/auth/login', {
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify({ email: 'susugorger@gmail.com', password: 'Wm4WAaxkqjMhGJFUnbxJ' })
+}).then(async r => console.log('STATUS', r.status, '\nBODY', await r.text()));
