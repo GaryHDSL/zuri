@@ -23,6 +23,12 @@ def json_response(data, status=200, headers=None):
     return Response.json(data, status=status, headers=response_headers)
 
 
+def to_python(value):
+    """Convert Cloudflare/Pyodide JavaScript proxy values to native Python values."""
+    converter = getattr(value, "to_py", None)
+    return converter() if callable(converter) else value
+
+
 def sha256_hex(value):
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
@@ -74,9 +80,9 @@ class Default(WorkerEntrypoint):
         if path == "/health" and method == "GET":
             try:
                 db = self.env.zuri
-                result = await db.prepare("SELECT 1 AS ok").first()
+                result = to_python(await db.prepare("SELECT 1 AS ok").first())
                 return json_response({
-                    "ok": bool(result and result["ok"] == 1),
+                    "ok": bool(result and result.get("ok") == 1),
                     "service": "zuri-python-auth",
                     "database": "connected" if result else "unavailable",
                 })
@@ -116,7 +122,7 @@ class Default(WorkerEntrypoint):
 
     async def login(self, request, request_id):
         try:
-            body = await request.json()
+            body = to_python(await request.json())
         except Exception:
             return json_response({"ok": False, "error": "Invalid request"}, 400)
 
@@ -133,10 +139,10 @@ class Default(WorkerEntrypoint):
             return json_response({"ok": False, "error": "Email and password are required"}, 400)
 
         try:
-            user = await self.env.zuri.prepare(
+            user = to_python(await self.env.zuri.prepare(
                 "SELECT id, name, email, password_hash, password_salt "
                 "FROM users WHERE email = ? COLLATE NOCASE"
-            ).bind(email).first()
+            ).bind(email).first())
 
             if not user:
                 return json_response({"ok": False, "error": "Email or password is incorrect"}, 401)
@@ -180,11 +186,11 @@ class Default(WorkerEntrypoint):
 
         try:
             token_hash = sha256_hex(token)
-            user = await self.env.zuri.prepare(
+            user = to_python(await self.env.zuri.prepare(
                 "SELECT u.id, u.name, u.email FROM sessions s "
                 "JOIN users u ON u.id = s.user_id "
                 "WHERE s.token_hash = ? AND s.expires_at > datetime('now')"
-            ).bind(token_hash).first()
+            ).bind(token_hash).first())
 
             if not user:
                 return json_response({"ok": False, "user": None}, 401)
@@ -235,16 +241,17 @@ class Default(WorkerEntrypoint):
         if not isinstance(token, str) or not isinstance(password, str) or len(token) < 32 or len(password) < 12 or len(password) > 1024:
             return json_response({"ok": False, "error": "Invalid or expired reset link, or password too short"}, 400)
         try:
-            reset = await self.env.zuri.prepare(
+            reset = to_python(await self.env.zuri.prepare(
                 "SELECT id, user_id FROM password_reset_tokens "
                 "WHERE token_hash = ? AND used_at IS NULL AND expires_at > datetime('now')"
-            ).bind(sha256_hex(token)).first()
+            ).bind(sha256_hex(token)).first())
             if not reset:
                 return json_response({"ok": False, "error": "Invalid or expired reset link"}, 400)
-            claimed = await self.env.zuri.prepare(
+            claimed = to_python(await self.env.zuri.prepare(
                 "UPDATE password_reset_tokens SET used_at = datetime('now') WHERE id = ? AND used_at IS NULL"
-            ).bind(reset["id"]).run()
-            if not claimed or not claimed.meta or claimed.meta.changes != 1:
+            ).bind(reset["id"]).run())
+            meta = claimed.get("meta") if claimed else None
+            if not meta or meta.get("changes") != 1:
                 return json_response({"ok": False, "error": "This reset link has already been used"}, 400)
             salt = secrets.token_hex(16)
             digest = password_hash(password, salt)
