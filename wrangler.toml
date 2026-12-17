@@ -5,7 +5,7 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "zuri"
 database_name = "zuri"
-database_id = "21d535da-2486-48b5-9641-1dacb030fefd"
+database_id = "3e37c72f-d28b-4a2a-bebd-278b38896fa1"
 migrations_dir = "migrations"
 
 [vars]
