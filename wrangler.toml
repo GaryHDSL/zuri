@@ -1,11 +1,11 @@
 name = "zuri-logistics"
-compatibility_date = "2026-12-15"
-compatibility_flags = ["nodejs_compat"]
+compatibility_date = "2026-12-18"
 pages_build_output_dir = "."
 
-[[hyperdrive]]
-binding = "HYPERDRIVE"
-id = "ac907df834cf47bdbb35f08af7558723"
+[[d1_databases]]
+binding = "zuri"
+database_name = "zuri"
+database_id = "f4d6bd3b-b2d3-492a-b8c0-3faffb248546"
 
 [vars]
 ADMIN_EMAIL = "susugorger@gmail.com"
