@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: zuri-django
+    runtime: python
+    plan: free
+    branch: render-django-planetscale
+    buildCommand: pip install -r requirements.txt && python manage.py check
+    startCommand: gunicorn zuri_django.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        value: sales@zurilogisticsgroup.co.za
+      - key: DJANGO_DEBUG
+        value: "false"
