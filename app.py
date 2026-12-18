@@ -125,6 +125,29 @@ def health():
         missing = sorted(expected - found)
         if missing:
             return jsonify(ok=False, database="connected", schema="incomplete", missing_tables=missing), 503
+        required_columns = {
+            "users": {"id", "name", "email", "password_hash", "updated_at"},
+            "sessions": {"user_id", "token_hash", "expires_at"},
+            "password_reset_tokens": {"user_id", "token_hash", "expires_at"},
+            "enquiries": {"id", "name", "email", "phone", "subject", "message",
+                          "enquiry_type", "status", "created_at", "updated_at"},
+        }
+        column_rows = db().execute(
+            """SELECT table_name, column_name FROM information_schema.columns
+               WHERE table_schema='public' AND table_name = ANY(%s)""",
+            (list(expected),),
+        ).fetchall()
+        columns = {}
+        for item in column_rows:
+            columns.setdefault(item["table_name"], set()).add(item["column_name"])
+        missing_columns = {
+            table: sorted(required - columns.get(table, set()))
+            for table, required in required_columns.items()
+            if required - columns.get(table, set())
+        }
+        if missing_columns:
+            return jsonify(ok=False, database="connected", schema="incomplete",
+                           missing_columns=missing_columns), 503
         return jsonify(ok=True, database="connected", engine="postgresql", schema="ready",
                        database_name=row["database"], administrator_email_configured=bool(os.getenv("ADMIN_EMAIL")))
     except Exception:
