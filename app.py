@@ -8,11 +8,13 @@ from pathlib import Path
 
 import psycopg
 from flask import Flask, g, jsonify, make_response, request, send_from_directory
+from werkzeug.middleware.proxy_fix import ProxyFix
 from psycopg.rows import dict_row
 from werkzeug.security import check_password_hash, generate_password_hash
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
 app.config["JSON_SORT_KEYS"] = False
 COOKIE = "zuri_session"
@@ -22,7 +24,7 @@ PAGE_FILES = {
     "ceased.html", "complains.html", "contact.html", "dashboard.html", "fleet.html",
     "mineral-prices.html", "mining.html", "news.html", "price.html", "quote.html",
     "repairs.html", "reset-password.html", "sadc-logistics.html", "service.html",
-    "sourcing.html", "team.html", "trans.html", "under.html"
+    "sourcing.html", "team.html", "trans.html", "under.html", "spredsheet.pdf"
 }
 
 
@@ -251,7 +253,7 @@ def update_enquiry():
     except (TypeError, ValueError):
         return fail("A valid enquiry ID is required.")
     status = str(data.get("status", "")).lower()
-    if status not in ("new", "in_progress", "resolved", "closed"):
+    if status not in ("new", "in_progress", "completed", "archived"):
         return fail("Invalid enquiry status.")
     cur = db().execute("UPDATE enquiries SET status=%s, updated_at=NOW() WHERE id=%s", (status, enquiry_id))
     if cur.rowcount == 0:
@@ -267,7 +269,7 @@ def forgot_password():
     user = db().execute("SELECT id,email FROM users WHERE LOWER(email)=%s", (email,)).fetchone() if email else None
     # Always return the same public response to avoid disclosing registered addresses.
     if user:
-        token = secrets.token_urlsafe(40)
+        token = secrets.token_hex(32)
         db().execute(
             "INSERT INTO password_reset_tokens(user_id,token_hash,expires_at) VALUES(%s,%s,NOW() + INTERVAL '30 minutes')",
             (user["id"], digest(token)),
@@ -313,6 +315,38 @@ def reset_password():
         conn.execute("DELETE FROM sessions WHERE user_id=%s", (row["user_id"],))
         conn.execute("DELETE FROM password_reset_tokens WHERE user_id=%s", (row["user_id"],))
     return jsonify(ok=True, message="Password updated. Please sign in again.")
+
+
+@app.post("/api/admin/setup")
+def admin_setup():
+    if not same_origin():
+        return fail("Invalid request origin", 403)
+    data = body()
+    supplied = str(data.get("setup_token", ""))
+    expected = os.getenv("ADMIN_SETUP_TOKEN", "")
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    name = str(data.get("name", "")).strip()[:120]
+    password = data.get("password", "")
+    if not expected or not secrets.compare_digest(supplied, expected):
+        return fail("The administrator setup key is invalid.", 403)
+    if not admin_email or not name or not isinstance(password, str) or len(password) < 12 or len(password) > 200:
+        return fail("Administrator setup is not configured correctly.", 400)
+    conn = db()
+    if conn.execute("SELECT 1 FROM users WHERE LOWER(email)=%s", (admin_email,)).fetchone():
+        return fail("An account already exists for the configured administrator email.", 409)
+    with conn.transaction():
+        user = conn.execute(
+            "INSERT INTO users(name,email,password_hash) VALUES(%s,%s,%s) RETURNING id,name,email",
+            (name, admin_email, generate_password_hash(password)),
+        ).fetchone()
+        token = secrets.token_urlsafe(48)
+        conn.execute(
+            "INSERT INTO sessions(user_id,token_hash,expires_at) VALUES(%s,%s,NOW() + INTERVAL '7 days')",
+            (user["id"], digest(token)),
+        )
+    response = make_response(jsonify(ok=True, user={"id": user["id"], "name": user["name"], "email": user["email"], "is_admin": True}))
+    response.set_cookie(COOKIE, token, max_age=SESSION_DAYS*86400, httponly=True, secure=True, samesite="Lax", path="/")
+    return response
 
 
 @app.get("/api/admin/setup-status")
