@@ -1,0 +1,4 @@
+<?php
+require_once __DIR__.'/../../config/bootstrap.php';
+if(!zuri_origin_ok())zuri_json(['ok'=>false,'error'=>'Invalid request origin.'],403);
+try {$pdo=zuri_db();$b=zuri_body();$email=strtolower(trim((string)($b['email']??'')));$pw=(string)($b['password']??'');$q=$pdo->prepare('SELECT id,name,email,password_hash FROM users WHERE LOWER(email)=:e LIMIT 1');$q->execute(['e'=>$email]);$u=$q->fetch();if(!$u||!password_verify($pw,$u['password_hash']))zuri_json(['ok'=>false,'error'=>'Email or password is incorrect.'],401);zuri_set_session($pdo,(int)$u['id']);$admin=strtolower(trim((string)getenv('ADMIN_EMAIL')));zuri_json(['ok'=>true,'user'=>['id'=>$u['id'],'name'=>$u['name'],'email'=>$u['email'],'is_admin'=>$admin!==''&&strtolower($u['email'])===$admin]]);}catch(Throwable $e){error_log($e->getMessage());zuri_json(['ok'=>false,'error'=>'Login service unavailable.'],500);}
