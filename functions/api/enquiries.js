@@ -1,3 +1,4 @@
+import { getDb } from "./_db.js";
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -7,7 +8,7 @@ const clean = (value, max = 2000) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
 export async function onRequestPost({ request, env }) {
-  if (!env.zuri) return json({ ok: false, error: "Database is not configured." }, 503);
+  if (!getDb(env)) return json({ ok: false, error: "Database is not configured." }, 503);
 
   const origin = request.headers.get("Origin");
   if (origin && origin !== new URL(request.url).origin) {
@@ -56,7 +57,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    await env.zuri.prepare(
+    await getDb(env).prepare(
       "INSERT INTO enquiries (id, form_type, name, email, phone, company, service, details, payload_json, source_page) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     ).bind(
       crypto.randomUUID(), formType, name, email, phone, company, service,
