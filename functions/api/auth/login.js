@@ -1,3 +1,4 @@
+import { getDb } from "../_db.js";
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
 const clean = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
 const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -18,7 +19,7 @@ export async function onRequestPost({ request, env }) {
   const requestId = crypto.randomUUID();
 
   try {
-    if (!env.zuri) return json({ ok: false, error: "Database is not configured." }, 503);
+    if (!getDb(env)) return json({ ok: false, error: "Database is not configured." }, 503);
 
     const origin = request.headers.get("Origin");
     if (origin && origin !== new URL(request.url).origin) {
@@ -38,7 +39,7 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: false, error: "Email and password are required." }, 400);
     }
 
-    const user = await env.zuri
+    const user = await getDb(env)
       .prepare("SELECT id,name,email,password_hash,password_salt FROM users WHERE email = ? COLLATE NOCASE")
       .bind(email)
       .first();
@@ -51,7 +52,7 @@ export async function onRequestPost({ request, env }) {
     const token = hex(crypto.getRandomValues(new Uint8Array(32)));
     const tokenHash = await digest(token);
 
-    await env.zuri
+    await getDb(env)
       .prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))")
       .bind(tokenHash, user.id)
       .run();
