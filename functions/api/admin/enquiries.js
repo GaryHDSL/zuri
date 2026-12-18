@@ -1,16 +1,17 @@
+import { getDb } from "../_db.js";
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 async function adminUser(request, env) {
-  if (!env.zuri || !env.ADMIN_EMAIL) return null;
+  if (!getDb(env) || !env.ADMIN_EMAIL) return null;
   const raw = request.headers.get("Cookie") || "", token = raw.split(";").map(x => x.trim()).find(x => x.startsWith("zuri_session="))?.slice(13);
   if (!token) return null;
   const hash = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
-  const user = await env.zuri.prepare("SELECT u.id,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now')").bind(hash).first();
+  const user = await getDb(env).prepare("SELECT u.id,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now')").bind(hash).first();
   return user && user.email.toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase() ? user : null;
 }
 export async function onRequestGet({ request, env }) {
   if (!await adminUser(request, env)) return json({ ok: false, error: "Administrator sign-in required." }, 401);
-  const rows = await env.zuri.prepare("SELECT id,form_type,name,email,phone,company,service,details,source_page,status,created_at FROM enquiries ORDER BY datetime(created_at) DESC LIMIT 250").all();
+  const rows = await getDb(env).prepare("SELECT id,form_type,name,email,phone,company,service,details,source_page,status,created_at FROM enquiries ORDER BY datetime(created_at) DESC LIMIT 250").all();
   return json({ ok: true, enquiries: rows.results || [] });
 }
 export async function onRequestPatch({ request, env }) {
@@ -21,7 +22,7 @@ export async function onRequestPatch({ request, env }) {
   const id = typeof body.id === "string" ? body.id.slice(0, 80) : "";
   const status = typeof body.status === "string" ? body.status : "";
   if (!id || !["new","in_progress","completed","archived"].includes(status)) return json({ ok: false, error: "Invalid enquiry update." }, 400);
-  const result = await env.zuri.prepare("UPDATE enquiries SET status=? WHERE id=?").bind(status,id).run();
+  const result = await getDb(env).prepare("UPDATE enquiries SET status=? WHERE id=?").bind(status,id).run();
   if (!result.meta?.changes) return json({ ok: false, error: "Enquiry not found." }, 404);
   return json({ ok: true });
 }
