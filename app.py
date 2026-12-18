@@ -220,9 +220,9 @@ def create_enquiry():
     }}
     company = str(data.get("company", "")).strip()[:200]
     if company:
-        message = (f"Company: {company}\\n" + message).strip()
+        message = (f"Company: {company}\n" + message).strip()
     if extras:
-        message = (message + "\\n\\nAdditional enquiry information:\\n" +
+        message = (message + "\n\nAdditional enquiry information:\n" +
                    json.dumps(extras, ensure_ascii=False, default=str))[:16000]
     kind = str(data.get("form_type", data.get("enquiry_type", "contact"))).lower()
     if not name or "@" not in email or not message:
