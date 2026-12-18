@@ -1,1 +1,1 @@
-{"name":"zuri-logistics","private":true,"type":"module","dependencies":{"postgres":"^3.4.7"}}
+{"name":"zuri-logistics","private":true,"type":"module"}
