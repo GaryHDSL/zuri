@@ -214,6 +214,16 @@ def create_enquiry():
     phone = str(data.get("phone", "")).strip()[:60]
     subject = str(data.get("service", data.get("subject", "General enquiry"))).strip()[:200]
     message = str(data.get("details", data.get("message", ""))).strip()[:12000]
+    extras = {k: v for k, v in data.items() if k not in {
+        "name", "email", "phone", "company", "service", "subject", "details",
+        "message", "form_type", "enquiry_type", "source_page"
+    }}
+    company = str(data.get("company", "")).strip()[:200]
+    if company:
+        message = (f"Company: {company}\\n" + message).strip()
+    if extras:
+        message = (message + "\\n\\nAdditional enquiry information:\\n" +
+                   json.dumps(extras, ensure_ascii=False, default=str))[:16000]
     kind = str(data.get("form_type", data.get("enquiry_type", "contact"))).lower()
     if not name or "@" not in email or not message:
         return fail("Name, valid email and enquiry details are required.")
@@ -233,7 +243,7 @@ def admin_enquiries():
     if not is_admin(user):
         return fail("Administrator access required", 403)
     rows = db().execute(
-        """SELECT id,name,email,phone,subject AS service,message AS details,
+        """SELECT id,name,email,phone,NULL::text AS company,subject AS service,message AS details,
                   enquiry_type AS form_type,status,created_at
            FROM enquiries ORDER BY created_at DESC LIMIT 500"""
     ).fetchall()
