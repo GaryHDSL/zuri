@@ -1,6 +1,6 @@
 # Zuri PHP + PostgreSQL VPS migration
 
-This is a staged PHP backend for the existing Zuri website. It preserves the current HTML, CSS, JavaScript, images and page design while moving server-side database, authentication and enquiry operations to PHP + PDO PostgreSQL. The current Cloudflare production deployment and `main` branch are not changed.
+This is a staged PHP migration for the existing Zuri website. The PHP front controller serves all existing `.html` page templates through PHP without changing their design, URLs, SEO metadata, CSS, JavaScript or images. All server-side database, authentication and enquiry operations are handled by PHP + PDO PostgreSQL. The current Cloudflare production deployment and `main` branch are not changed.
 
 ## VPS requirements
 
@@ -12,7 +12,7 @@ This is a staged PHP backend for the existing Zuri website. It preserves the cur
 
 ## Deployment layout
 
-Set the web document root to the repository root (the directory containing `index.html`). The root `.htaccess` routes `/api/*` requests into the PHP handlers under `php/api/`. Existing public pages and assets are retained without redesign.
+Set the web document root to the repository root (the directory containing `index.php` and `index.html`). The root `.htaccess` routes existing `.html` page URLs through `php/page.php` and `/api/*` requests into the PHP handlers under `php/api/`. Existing public pages and assets are retained without redesign.
 
 ## Required environment variables
 
