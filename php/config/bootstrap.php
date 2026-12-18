@@ -18,7 +18,7 @@ function zuri_admin(PDO $pdo): ?array {
  $u=zuri_user($pdo); $email=strtolower(trim((string)getenv('ADMIN_EMAIL')));
  return $u && $email!=='' && strtolower($u['email'])===$email ? $u : null;
 }
-function zuri_password(string $password): string { return password_hash($password, PASSWORD_ARGON2ID); }
+function zuri_password(string $password): string { return password_hash($password, PASSWORD_DEFAULT); }
 function zuri_set_session(PDO $pdo, int $userId): void {
  $token=bin2hex(random_bytes(32)); $q=$pdo->prepare('INSERT INTO sessions(user_id,token_hash,expires_at) VALUES(:u,:h,NOW()+INTERVAL \'7 days\')');
  $q->execute(['u'=>$userId,'h'=>zuri_hash($token)]);
