@@ -21,4 +21,4 @@ jobs:
       - name: Compile Python
         run: python -m compileall -q app.py
       - name: Test website routes
-        run: pytest -q
+        run: python -m pytest -q
