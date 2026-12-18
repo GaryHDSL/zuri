@@ -1,0 +1,7 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(config|vendor)/ - [F,L]
+RewriteRule ^api/health/?$ api/health.php [L,QSA]
+RewriteRule ^api/auth/(login|register|me|logout)/?$ api/auth/$1.php [L,QSA]
+RewriteRule ^api/enquiries/?$ api/enquiries.php [L,QSA]
+RewriteRule ^api/admin/enquiries/?$ api/admin/enquiries.php [L,QSA]
