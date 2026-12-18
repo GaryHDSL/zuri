@@ -7,6 +7,8 @@ urlpatterns = [
     path("api/auth/register", views.register),
     path("api/auth/me", views.me),
     path("api/auth/logout", views.logout),
+    path("api/auth/forgot", views.forgot),
+    path("api/auth/reset", views.reset_password),
     path("api/admin/setup", views.admin_setup),
     path("api/enquiries", views.enquiries),
     path("api/admin/enquiries", views.admin_enquiries),
