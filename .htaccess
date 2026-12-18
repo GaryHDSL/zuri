@@ -4,8 +4,9 @@ RewriteEngine On
 RewriteRule ^php/(config|vendor)/ - [F,L]
 # Route the public API to the PHP backend.
 RewriteRule ^api/health/?$ php/api/health.php [L,QSA]
-RewriteRule ^api/auth/(login|register|me|logout)/?$ php/api/auth/$1.php [L,QSA]
+RewriteRule ^api/auth/(login|register|me|logout|forgot|reset)/?$ php/api/auth/$1.php [L,QSA]
 RewriteRule ^api/enquiries/?$ php/api/enquiries.php [L,QSA]
 RewriteRule ^api/admin/enquiries/?$ php/api/admin/enquiries.php [L,QSA]
+RewriteRule ^api/admin/setup/?$ php/api/admin/setup.php [L,QSA]
 # Existing HTML pages, CSS, JavaScript and images remain unchanged.
 DirectoryIndex index.html index.php
