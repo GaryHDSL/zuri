@@ -188,6 +188,114 @@ def logout(request):
     return result
 
 
+
+@csrf_exempt
+def forgot(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    if not valid_origin(request):
+        return response({"ok": False, "error": "Invalid request origin."}, 403)
+    body = payload(request)
+    if body is None:
+        return response({"ok": False, "error": "Invalid request."}, 400)
+    email = str(body.get("email", "")).strip().lower()[:254]
+    generic = {"ok": True, "message": "If an account exists for that email, a password reset link will be sent shortly."}
+    api_key = os.environ.get("RESEND_API_KEY", "")
+    if not api_key:
+        return response({"ok": False, "error": "Password recovery email is not configured yet."}, 503)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT id,email,name FROM users WHERE LOWER(email)=%s", [email])
+        user = cursor.fetchone()
+        if not user:
+            return response(generic)
+        cursor.execute(
+            "SELECT id FROM password_reset_tokens WHERE user_id=%s AND created_at > NOW() - INTERVAL '1 minute' LIMIT 1",
+            [user[0]],
+        )
+        if cursor.fetchone():
+            return response(generic)
+        token = secrets.token_hex(32)
+        token_hash = token_digest(token)
+        cursor.execute(
+            "UPDATE password_reset_tokens SET used_at=NOW() WHERE user_id=%s AND used_at IS NULL",
+            [user[0]],
+        )
+        cursor.execute(
+            "INSERT INTO password_reset_tokens (id,user_id,token_hash,expires_at) VALUES (%s,%s,%s,%s)",
+            [str(uuid.uuid4()), user[0], token_hash, timezone.now() + timedelta(minutes=30)],
+        )
+    reset_url = request.build_absolute_uri("/reset-password.html") + "?token=" + token
+    email_body = {
+        "from": "Zuri Logistics Group <reset@zurilogisticsgroup.co.za>",
+        "to": [user[1]],
+        "subject": "Reset your Zuri account password",
+        "text": f"Hello {user[2] or 'there'},\\n\\nUse this one-time link within 30 minutes: {reset_url}\\n\\nZuri Logistics Group",
+    }
+    try:
+        import urllib.request
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps(email_body).encode(),
+            headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=12) as sent:
+            if sent.status >= 300:
+                raise RuntimeError("Email provider rejected request")
+    except Exception:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "UPDATE password_reset_tokens SET used_at=NOW() WHERE token_hash=%s", [token_hash]
+            )
+        return response({"ok": False, "error": "We could not send the reset email. Please try again later."}, 502)
+    return response(generic)
+
+
+@csrf_exempt
+def reset_password(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    if not valid_origin(request):
+        return response({"ok": False, "error": "Invalid request origin."}, 403)
+    body = payload(request)
+    if body is None:
+        return response({"ok": False, "error": "Invalid request."}, 400)
+    token = str(body.get("token", "")).strip()
+    password = body.get("password", "")
+    if len(token) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in token):
+        return response({"ok": False, "error": "This reset link is invalid or has expired. Request a new one."}, 400)
+    if not isinstance(password, str) or not 12 <= len(password) <= 200:
+        return response({"ok": False, "error": "Choose a password between 12 and 200 characters."}, 400)
+    token_hash = token_digest(token)
+    try:
+        with transaction.atomic():
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT id,user_id FROM password_reset_tokens WHERE token_hash=%s AND used_at IS NULL AND expires_at > NOW() FOR UPDATE",
+                    [token_hash],
+                )
+                record = cursor.fetchone()
+                if not record:
+                    return response({"ok": False, "error": "This reset link is invalid or has expired. Request a new one."}, 400)
+                cursor.execute(
+                    "UPDATE password_reset_tokens SET used_at=NOW() WHERE id=%s AND used_at IS NULL",
+                    [record[0]],
+                )
+                if cursor.rowcount != 1:
+                    return response({"ok": False, "error": "This reset link has already been used or has expired. Request a new one."}, 400)
+                salt = secrets.token_hex(16)
+                cursor.execute(
+                    "UPDATE users SET password_hash=%s,password_salt=%s WHERE id=%s",
+                    [password_hash(password, salt), salt, record[1]],
+                )
+                cursor.execute("DELETE FROM sessions WHERE user_id=%s", [record[1]])
+        result = response({"ok": True, "message": "Your password has been reset. Please sign in again."})
+        result.delete_cookie(COOKIE, path="/", samesite="Lax")
+        return result
+    except DatabaseError:
+        return response({"ok": False, "error": "Password reset could not be completed. Please try again."}, 503)
+
+
 @csrf_exempt
 def admin_setup(request):
     if request.method != "POST":
