@@ -14,6 +14,10 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      - key: ADMIN_SETUP_TOKEN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
       - key: ADMIN_EMAIL
         value: susugorger@gmail.com
       - key: DJANGO_DEBUG
