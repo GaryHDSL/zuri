@@ -85,12 +85,10 @@ def readiness(request):
     """Database readiness probe; safe diagnostics, never returns credentials."""
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
-    required_db_vars = ("DB_NAME", "DB_USER", "DB_PASSWORD", "DB_HOST", "DB_PORT")
-    missing_db_vars = [key for key in required_db_vars if not os.environ.get(key, "").strip()]
-    if missing_db_vars:
+    if not os.environ.get("DATABASE_URL", "").strip():
         return response({"ok": False, "database": "not_configured", "engine": "postgresql",
-                         "error": "PostgreSQL environment variables are missing.",
-                         "missing_variables": missing_db_vars}, 503)
+                         "error": "DATABASE_URL environment variable is missing.",
+                         "missing_variables": ["DATABASE_URL"]}, 503)
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT current_database()")
