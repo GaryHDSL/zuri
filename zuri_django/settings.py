@@ -26,20 +26,19 @@ WSGI_APPLICATION = "zuri_django.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "zuri",
-        "USER": "",
-        "PASSWORD": "",
-        "HOST": "",
-        "PORT": "5432",
-        "OPTIONS": {"connect_timeout": 8, "sslmode": "require"},
+        "NAME": os.environ.get("DB_NAME", "postgres"),
+        "USER": os.environ.get("DB_USER", ""),
+        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+        "HOST": os.environ.get("DB_HOST", ""),
+        "PORT": os.environ.get("DB_PORT", "6432"),
+        "CONN_MAX_AGE": 60,
+        "OPTIONS": {
+            "connect_timeout": 8,
+            "sslmode": "verify-full",
+            "sslrootcert": "system",
+        },
     }
 }
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
-if DATABASE_URL:
-    import dj_database_url
-    DATABASES["default"] = dj_database_url.parse(
-        DATABASE_URL, conn_max_age=60, ssl_require=True
-    )
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
