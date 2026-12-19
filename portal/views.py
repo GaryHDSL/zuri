@@ -447,3 +447,69 @@ def site_file(request, asset_path=""):
     result = FileResponse(open(candidate, "rb"), content_type=content_type or "application/octet-stream")
     result["X-Content-Type-Options"] = "nosniff"
     return result
+
+
+# Render hosts the Django pages; Cloudflare Pages Functions remain the secure D1 API.
+D1_API_ROUTES = {
+    "health", "ready", "auth/login", "auth/register", "auth/me",
+    "auth/logout", "auth/forgot", "auth/reset", "admin/setup",
+    "admin/enquiries", "enquiries",
+}
+
+
+@csrf_exempt
+def d1_proxy(request, api_path=""):
+    """Forward approved API requests to the existing Cloudflare D1 Functions."""
+    from urllib.error import HTTPError, URLError
+    from urllib.request import Request, urlopen
+
+    route = (api_path or "").strip("/")
+    if route not in D1_API_ROUTES:
+        return response({"ok": False, "error": "API endpoint not found."}, 404)
+    if request.method not in ("GET", "POST", "PATCH"):
+        return HttpResponseNotAllowed(["GET", "POST", "PATCH"])
+    # Validate browser-originated writes here, then omit Origin upstream because
+    # the Worker sees the Pages origin rather than the Render browser origin.
+    if request.method != "GET" and not valid_origin(request):
+        return response({"ok": False, "error": "Invalid request origin."}, 403)
+
+    base_url = os.environ.get("ZURI_D1_API_URL", "https://zuri.pages.dev").strip().rstrip("/")
+    if not base_url.startswith("https://"):
+        return response({"ok": False, "error": "Cloudflare D1 API URL must use HTTPS."}, 503)
+    upstream_route = "health" if route == "ready" else route
+    url = f"{base_url}/api/{upstream_route}"
+    query_string = request.META.get("QUERY_STRING", "")
+    if query_string:
+        url += "?" + query_string
+
+    headers = {"Accept": request.headers.get("Accept", "application/json")}
+    content_type = request.headers.get("Content-Type")
+    if content_type:
+        headers["Content-Type"] = content_type
+    cookie = request.headers.get("Cookie")
+    if cookie:
+        headers["Cookie"] = cookie
+    body = request.body if request.method in ("POST", "PATCH") else None
+    upstream_request = Request(url, data=body, headers=headers, method=request.method)
+
+    try:
+        try:
+            upstream = urlopen(upstream_request, timeout=20)
+            status = upstream.status
+            data = upstream.read()
+            upstream_headers = upstream.headers
+        except HTTPError as exc:
+            status = exc.code
+            data = exc.read()
+            upstream_headers = exc.headers
+        result = HttpResponse(data, status=status)
+        response_type = upstream_headers.get("Content-Type")
+        if response_type:
+            result["Content-Type"] = response_type
+        result["Cache-Control"] = upstream_headers.get("Cache-Control", "no-store")
+        set_cookie = upstream_headers.get("Set-Cookie")
+        if set_cookie:
+            result["Set-Cookie"] = set_cookie
+        return result
+    except (URLError, TimeoutError, OSError):
+        return response({"ok": False, "error": "Cloudflare D1 service is temporarily unavailable."}, 502)
