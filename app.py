@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 from flask import Flask, g, jsonify, make_response, request, send_from_directory
 from werkzeug.middleware.proxy_fix import ProxyFix
 from psycopg.rows import dict_row
@@ -28,18 +29,35 @@ PAGE_FILES = {
 }
 
 
+def database_connection_kwargs():
+    """Build safe psycopg connection options from DATABASE_URL or DB_* variables."""
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url:
+        options = conninfo_to_dict(database_url)
+        # Preserve an explicit URL sslmode (for example verify-full); otherwise require TLS.
+        options.setdefault("sslmode", os.getenv("DB_SSLMODE", "require"))
+        options.setdefault("connect_timeout", "10")
+        return options
+
+    required = ("DB_HOST", "DB_USER", "DB_PASSWORD")
+    missing = [name for name in required if not os.getenv(name)]
+    if missing:
+        raise RuntimeError("Missing PostgreSQL configuration: " + ", ".join(missing))
+
+    return {
+        "host": os.environ["DB_HOST"],
+        "port": int(os.getenv("DB_PORT", "5432")),
+        "dbname": os.getenv("DB_NAME", "postgres"),
+        "user": os.environ["DB_USER"],
+        "password": os.environ["DB_PASSWORD"],
+        "sslmode": os.getenv("DB_SSLMODE", "require"),
+        "connect_timeout": 10,
+    }
+
+
 def db():
     if "db" not in g:
-        g.db = psycopg.connect(
-            host=os.environ["DB_HOST"],
-            port=int(os.getenv("DB_PORT", "5432")),
-            dbname=os.getenv("DB_NAME", "postgres"),
-            user=os.environ["DB_USER"],
-            password=os.environ["DB_PASSWORD"],
-            sslmode="require",
-            row_factory=dict_row,
-            connect_timeout=10,
-        )
+        g.db = psycopg.connect(**database_connection_kwargs(), row_factory=dict_row)
     return g.db
 
 
