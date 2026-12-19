@@ -85,6 +85,9 @@ def readiness(request):
     """Database readiness probe; safe diagnostics, never returns credentials."""
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
+    if not os.environ.get("DATABASE_URL", "").strip():
+        return response({"ok": False, "database": "not_configured", "engine": "postgresql",
+                         "error": "DATABASE_URL is missing from the Render environment."}, 503)
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT current_database()")
@@ -105,8 +108,10 @@ def readiness(request):
     except DatabaseError as exc:
         cause = getattr(exc, "__cause__", None)
         sqlstate = getattr(cause, "sqlstate", None) or getattr(exc, "sqlstate", None)
+        # Report exception classes only; never expose connection strings or passwords.
         return response({"ok": False, "database": "error", "engine": "postgresql",
                          "error": "PostgreSQL connection or schema check failed.",
+                         "exception": type(cause).__name__ if cause else type(exc).__name__,
                          "sqlstate": sqlstate or "unavailable"}, 503)
 
 
