@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     branch: render-django-planetscale
-    buildCommand: pip install -r requirements.txt && python scripts/ensure_postgres_schema.py && python manage.py check
+    buildCommand: pip install -r requirements.txt && python manage.py check
     startCommand: gunicorn zuri_django.wsgi:application --bind 0.0.0.0:$PORT
     healthCheckPath: /api/health
     envVars:
