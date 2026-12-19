@@ -110,10 +110,17 @@ def readiness(request):
         cause = getattr(exc, "__cause__", None)
         sqlstate = getattr(cause, "sqlstate", None) or getattr(exc, "sqlstate", None)
         # Report exception classes only; never expose connection strings or passwords.
+        # Include a short, credential-redacted driver diagnostic so connection
+        # failures can be fixed without exposing DATABASE_URL or its password.
+        diagnostic = str(cause or exc).replace(os.environ.get("DATABASE_URL", ""), "[redacted]")
+        if "@" in diagnostic and "://" in diagnostic:
+            diagnostic = "Connection driver returned a URL-like error; details withheld."
+        diagnostic = diagnostic[:300]
         return response({"ok": False, "database": "error", "engine": "postgresql",
                          "error": "PostgreSQL connection or schema check failed.",
                          "exception": type(cause).__name__ if cause else type(exc).__name__,
-                         "sqlstate": sqlstate or "unavailable"}, 503)
+                         "sqlstate": sqlstate or "unavailable",
+                         "diagnostic": diagnostic}, 503)
 
 
 @csrf_exempt
