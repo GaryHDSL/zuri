@@ -16,7 +16,8 @@ export async function onRequestGet({ env }) {
       database: "not_configured",
       engine: "cloudflare-d1",
       error: "D1 binding zuri is missing.",
-      administrator_email_configured: Boolean(env.ADMIN_EMAIL?.trim())
+      administrator_email_configured: Boolean(env.ADMIN_EMAIL?.trim()),
+      password_recovery_email_configured: Boolean(env.RESEND_API_KEY?.trim())
     }, 503);
   }
 
@@ -36,7 +37,8 @@ export async function onRequestGet({ env }) {
         engine: "cloudflare-d1",
         schema: "incomplete",
         missing,
-        administrator_email_configured: Boolean(env.ADMIN_EMAIL?.trim())
+        administrator_email_configured: Boolean(env.ADMIN_EMAIL?.trim()),
+      password_recovery_email_configured: Boolean(env.RESEND_API_KEY?.trim())
       }, 503);
     }
 
@@ -48,7 +50,8 @@ export async function onRequestGet({ env }) {
       engine: "cloudflare-d1",
       schema: "ready",
       tables: required,
-      administrator_email_configured: Boolean(env.ADMIN_EMAIL?.trim())
+      administrator_email_configured: Boolean(env.ADMIN_EMAIL?.trim()),
+      password_recovery_email_configured: Boolean(env.RESEND_API_KEY?.trim())
     });
   } catch (error) {
     console.error("Zuri D1 health check failed", {
