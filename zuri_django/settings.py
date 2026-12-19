@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "unsafe-development-key-change-before-deploy")
@@ -23,20 +24,13 @@ ROOT_URLCONF = "zuri_django.urls"
 TEMPLATES = []
 WSGI_APPLICATION = "zuri_django.wsgi.application"
 
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 DATABASES = {
-    "default": {
+    "default": dj_database_url.parse(DATABASE_URL, conn_max_age=60, conn_health_checks=True)
+    if DATABASE_URL else {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME", "postgres"),
-        "USER": os.environ.get("DB_USER", ""),
-        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-        "HOST": os.environ.get("DB_HOST", ""),
-        "PORT": os.environ.get("DB_PORT", "6432"),
+        "NAME": "postgres",
         "CONN_MAX_AGE": 60,
-        "OPTIONS": {
-            "connect_timeout": 8,
-            "sslmode": "verify-full",
-            "sslrootcert": "system",
-        },
     }
 }
 
