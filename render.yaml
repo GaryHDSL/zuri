@@ -3,8 +3,9 @@ services:
     name: zuri-python-api
     runtime: python
     plan: free
+    branch: python-backend-repair
     rootDir: backend
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    buildCommand: python -m pip install -r requirements.txt && python manage.py collectstatic --noinput
     startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
     healthCheckPath: /api/health
     envVars:
@@ -13,11 +14,11 @@ services:
       - key: DJANGO_DEBUG
         value: "false"
       - key: DJANGO_ALLOWED_HOSTS
-        value: api.zurilogisticsgroup.co.za
+        value: api.zurilogisticsgroup.co.za,.onrender.com,localhost
       - key: DATABASE_URL
         sync: false
       - key: ADMIN_EMAIL
-        value: susugorger@gmail.com
+        sync: false
       - key: ADMIN_SETUP_TOKEN
         generateValue: true
       - key: SESSION_COOKIE_DOMAIN
