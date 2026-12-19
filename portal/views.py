@@ -10,7 +10,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.db import connection, transaction, DatabaseError
-from django.http import FileResponse, JsonResponse, HttpResponseNotAllowed
+from django.http import FileResponse, HttpResponse, JsonResponse, HttpResponseNotAllowed
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
