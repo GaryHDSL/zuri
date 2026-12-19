@@ -3,6 +3,7 @@ from portal import views
 
 urlpatterns = [
     path("api/health", views.health),
+    path("api/ready", views.readiness),
     path("api/auth/login", views.login),
     path("api/auth/register", views.register),
     path("api/auth/me", views.me),
