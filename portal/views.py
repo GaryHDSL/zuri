@@ -75,12 +75,20 @@ def current_user(request):
 
 
 def health(request):
+    """Render liveness probe: confirms the Django process is responding."""
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
+    return response({"ok": True, "status": "alive"})
+
+
+def readiness(request):
+    """Database readiness probe; safe diagnostics, never returns credentials."""
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
     try:
         with connection.cursor() as cursor:
-            cursor.execute("SELECT current_database(), 1")
-            database_name, _ = cursor.fetchone()
+            cursor.execute("SELECT current_database()")
+            database_name = cursor.fetchone()[0]
             cursor.execute(
                 "SELECT table_name FROM information_schema.tables "
                 "WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'"
@@ -88,14 +96,18 @@ def health(request):
             found = {row[0] for row in cursor.fetchall()}
         missing = sorted(REQUIRED_TABLES - found)
         if missing:
-            return response({"ok": False, "database": "connected", "engine": "postgresql",
+            return response({"ok": False, "database": "connected",
+                             "database_name": database_name, "engine": "postgresql",
                              "schema": "incomplete", "missing": missing}, 503)
         return response({"ok": True, "database": "connected", "engine": "postgresql",
                          "schema": "ready", "tables": sorted(REQUIRED_TABLES),
                          "administrator_email_configured": bool(ADMIN_EMAIL)})
-    except DatabaseError:
+    except DatabaseError as exc:
+        cause = getattr(exc, "__cause__", None)
+        sqlstate = getattr(cause, "sqlstate", None) or getattr(exc, "sqlstate", None)
         return response({"ok": False, "database": "error", "engine": "postgresql",
-                         "error": "PostgreSQL connection or schema check failed."}, 503)
+                         "error": "PostgreSQL connection or schema check failed.",
+                         "sqlstate": sqlstate or "unavailable"}, 503)
 
 
 @csrf_exempt
