@@ -482,7 +482,10 @@ def d1_proxy(request, api_path=""):
     if query_string:
         url += "?" + query_string
 
-    headers = {"Accept": request.headers.get("Accept", "application/json")}
+    headers = {
+        "Accept": request.headers.get("Accept", "application/json"),
+        "User-Agent": "ZuriLogisticsGroup-Django/1.0",
+    }
     content_type = request.headers.get("Content-Type")
     if content_type:
         headers["Content-Type"] = content_type
