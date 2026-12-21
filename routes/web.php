@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $page = SitePage::where('slug', 'home')->where('is_published', true)->first();
-    return $page ? view('pages.home', compact('page')) : view('site.home');
+    return $page ? view('pages.legacy', compact('page')) : view('site.home');
 })->name('home');
 
 
@@ -28,7 +28,7 @@ Route::get('/dashboard', function () {
 
 Route::get('/pages/{slug}', function (string $slug) {
     $page = SitePage::where('slug',$slug)->where('is_published',true)->firstOrFail();
-    return view('pages.show', compact('page'));
+    return !empty($page->content['html']) ? view('pages.legacy', compact('page')) : view('pages.show', compact('page'));
 })->name('pages.show');
 
 Route::view('/login','auth.login')->middleware('guest')->name('login');
@@ -121,7 +121,7 @@ Route::get('/{slug}.html', function (string $slug) {
 Route::get('/{slug}', function (string $slug) {
     abort_unless(preg_match('/^[a-z0-9-]+$/', $slug), 404);
     $page = SitePage::where('slug', $slug)->where('is_published', true)->first();
-    if ($page) return view('pages.show', compact('page'));
+    if ($page) return !empty($page->content['html']) ? view('pages.legacy', compact('page')) : view('pages.show', compact('page'));
     if (view()->exists('site.'.$slug)) return view('site.'.$slug);
     abort(404);
 })->where('slug', '[a-z0-9-]+')->name('site.legacy');
