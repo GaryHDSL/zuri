@@ -9,6 +9,14 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      SESSION_DRIVER: file
+      CACHE_STORE: array
+      MAIL_MAILER: array
     steps:
       - uses: actions/checkout@v4
       - name: Set up PHP
