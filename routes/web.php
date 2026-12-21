@@ -12,9 +12,6 @@ Route::get('/', function () {
     $page = SitePage::where('slug', 'home')->where('is_published', true)->first();
     return $page ? view('pages.home', compact('page')) : view('site.home');
 })->name('home');
-Route::view('/about', 'site.about')->name('site.about');
-Route::view('/service', 'site.service')->name('site.service');
-Route::view('/contact', 'site.contact')->name('site.contact');
 
 Route::get('/pages/{slug}', function (string $slug) {
     $page = SitePage::where('slug',$slug)->where('is_published',true)->firstOrFail();
@@ -89,14 +86,15 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
 // Legacy public URLs now resolve to Laravel Blade views; published CMS pages remain database-backed.
 Route::get('/{slug}.html', function (string $slug) {
-    return $slug === 'index' ? redirect('/', 301) : redirect()->route('site.legacy', ['slug' => $slug], 301);
+    if ($slug === 'index') return redirect('/', 301);
+    if ($slug === 'admin-setup') return redirect('/admin/setup', 301);
+    return redirect()->route('site.legacy', ['slug' => $slug], 301);
 })->where('slug', '[a-z0-9-]+');
 
 Route::get('/{slug}', function (string $slug) {
     abort_unless(preg_match('/^[a-z0-9-]+$/', $slug), 404);
-    if (view()->exists('site.'.$slug)) {
-        return view('site.'.$slug);
-    }
-    $page = SitePage::where('slug', $slug)->where('is_published', true)->firstOrFail();
-    return view('pages.show', compact('page'));
+    $page = SitePage::where('slug', $slug)->where('is_published', true)->first();
+    if ($page) return view('pages.show', compact('page'));
+    if (view()->exists('site.'.$slug)) return view('site.'.$slug);
+    abort(404);
 })->where('slug', '[a-z0-9-]+')->name('site.legacy');
