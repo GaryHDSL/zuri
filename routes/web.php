@@ -6,12 +6,25 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\PasswordResetController;
 use App\Models\SitePage;
 use App\Models\User;
+use App\Models\Enquiry;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $page = SitePage::where('slug', 'home')->where('is_published', true)->first();
     return $page ? view('pages.home', compact('page')) : view('site.home');
 })->name('home');
+
+
+Route::get('/account', fn () => view('account.index'))->middleware('auth')->name('account');
+Route::post('/account', function (\Illuminate\Http\Request $request) {
+    $data = $request->validate(['name'=>['required','string','max:120']]);
+    $request->user()->update($data);
+    return back()->with('success','Your account details have been updated.');
+})->middleware('auth')->name('account.update');
+Route::get('/dashboard', function () {
+    $enquiries = Enquiry::where('email', auth()->user()->email)->latest()->limit(20)->get();
+    return view('account.dashboard', compact('enquiries'));
+})->middleware('auth')->name('dashboard');
 
 Route::get('/pages/{slug}', function (string $slug) {
     $page = SitePage::where('slug',$slug)->where('is_published',true)->firstOrFail();
