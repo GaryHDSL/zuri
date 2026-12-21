@@ -26,6 +26,7 @@ Route::get('/auth/google',[GoogleAuthController::class,'redirect'])->middleware(
 Route::get('/auth/google/callback',[GoogleAuthController::class,'callback'])->middleware('guest')->name('google.callback');
 
 Route::post('/enquiries',[EnquiryController::class,'store'])->middleware('throttle:5,1')->name('enquiries.store');
+Route::post('/api/enquiries',[EnquiryController::class,'store'])->middleware('throttle:5,1')->name('api.enquiries.store');
 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pages', function () {
