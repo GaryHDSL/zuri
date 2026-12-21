@@ -53,7 +53,7 @@ Route::post('/api/enquiries',[EnquiryController::class,'store'])->middleware('th
 
 Route::get('/admin/setup', function (\Illuminate\Http\Request $request) {
     $token = (string) $request->query('token', '');
-    $secret = (string) env('ZURI_ADMIN_SETUP_TOKEN', '');
+    $secret = (string) config('services.zuri.admin_setup_token', '');
     abort_if($secret === '' || !hash_equals($secret, $token), 404);
     abort_if(User::whereIn('role', ['owner','admin'])->exists(), 404);
     return view('admin.setup', ['token' => $token]);
