@@ -13,12 +13,12 @@ Zuri is being moved to a Laravel 12 application on Railway with PlanetScale Post
 
 ## Railway variables
 Set these in the Zuri Railway service:
-- `APP_KEY`: a generated Laravel application key (keep it secret).
+- `APP_KEY`: generate with `php artisan key:generate --show`, then save the returned value as a Railway secret (keep it private).
 - `APP_URL`: the public Zuri Railway/custom-domain URL.
 - `DATABASE_URL`: the PlanetScale PostgreSQL connection string for `nova8i`.
 - `DB_CONNECTION=pgsql` and `DB_SSLMODE=require`.
 - `SESSION_DRIVER=database`, `SESSION_DOMAIN` set to the production domain when using the Zuri custom domain, and `SESSION_SECURE_COOKIE=true`.
-- `ZURI_ADMIN_SETUP_TOKEN`: a long random one-time setup token. Keep it private.
+- `ZURI_ADMIN_SETUP_TOKEN`: a long random one-time setup token (for example, generate with `openssl rand -hex 32`). Keep it private.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI=https://YOUR_DOMAIN/auth/google/callback`.
 - Configure SMTP mail variables before relying on password-reset email delivery.
 
