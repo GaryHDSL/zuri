@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Models\SitePage;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('site.home'))->name('home');
@@ -28,6 +29,33 @@ Route::get('/auth/google/callback',[GoogleAuthController::class,'callback'])->mi
 Route::post('/enquiries',[EnquiryController::class,'store'])->middleware('throttle:5,1')->name('enquiries.store');
 Route::post('/api/enquiries',[EnquiryController::class,'store'])->middleware('throttle:5,1')->name('api.enquiries.store');
 
+
+Route::get('/admin/setup', function (\Illuminate\Http\Request $request) {
+    $token = (string) $request->query('token', '');
+    $secret = (string) env('ZURI_ADMIN_SETUP_TOKEN', '');
+    abort_if($secret === '' || !hash_equals($secret, $token), 404);
+    abort_if(User::whereIn('role', ['owner','admin'])->exists(), 404);
+    return view('admin.setup', ['token' => $token]);
+})->middleware('throttle:10,1')->name('admin.setup');
+
+Route::post('/admin/setup', function (\Illuminate\Http\Request $request) {
+    $secret = (string) env('ZURI_ADMIN_SETUP_TOKEN', '');
+    $data = $request->validate([
+        'token' => ['required','string'],
+        'name' => ['required','string','max:120'],
+        'email' => ['required','email','max:190','unique:zuri_users,email'],
+        'password' => ['required','confirmed','string','min:12'],
+    ]);
+    abort_if($secret === '' || !hash_equals($secret, $data['token']), 404);
+    abort_if(User::whereIn('role', ['owner','admin'])->exists(), 404);
+    $user = User::create(['name'=>$data['name'],'email'=>$data['email'],'password'=>$data['password'],'role'=>'owner']);
+    \Illuminate\Support\Facades\Auth::login($user);
+    $request->session()->regenerate();
+    return redirect('/admin/pages');
+})->middleware('throttle:5,1')->name('admin.setup.store');
+
+Route::redirect('/admin', '/admin/pages')->middleware('auth');
+
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pages', function () {
         abort_unless(auth()->user()->isAdmin(),403);
@@ -44,7 +72,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
 // Legacy public URLs now resolve to Laravel Blade views; published CMS pages remain database-backed.
 Route::get('/{slug}.html', function (string $slug) {
-    return redirect()->route('site.legacy', ['slug' => $slug], 301);
+    return $slug === 'index' ? redirect('/', 301) : redirect()->route('site.legacy', ['slug' => $slug], 301);
 })->where('slug', '[a-z0-9-]+');
 
 Route::get('/{slug}', function (string $slug) {
