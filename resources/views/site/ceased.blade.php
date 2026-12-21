@@ -173,7 +173,7 @@ content="sourcing in RSA, Truck breakdown First Help on our roads including all 
 				
                 <div class="col-lg-7">
                     <div class="bg-light text-center p-5 wow fadeIn" data-wow-delay="0.5s">
-                       <form action="https://formspree.io/f/xwpngplg" method="post"> 
+                       <form action="/api/enquiries" method="post"> 
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <div class="form-floating">
