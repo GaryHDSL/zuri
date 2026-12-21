@@ -78,6 +78,18 @@ Route::post('/admin/setup', function (\Illuminate\Http\Request $request) {
 Route::redirect('/admin', '/admin/pages')->middleware('auth');
 
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/enquiries', function () {
+        abort_unless(auth()->user()->isAdmin(),403);
+        return view('admin.enquiries.index',['enquiries'=>Enquiry::latest()->paginate(30)]);
+    })->name('enquiries.index');
+    Route::patch('/enquiries/{enquiry}', function (\Illuminate\Http\Request $request, Enquiry $enquiry) {
+        abort_unless(auth()->user()->isAdmin(),403);
+        $data = $request->validate(['status'=>['required','in:new,processing,closed']]);
+        $enquiry->update($data);
+        return back()->with('success','Enquiry status updated.');
+    })->name('enquiries.update');
+
+
     Route::get('/pages', function () {
         abort_unless(auth()->user()->isAdmin(),403);
         return view('admin.pages.index',['pages'=>SitePage::orderBy('title')->get()]);
