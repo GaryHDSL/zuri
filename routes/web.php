@@ -64,7 +64,13 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::put('/pages/{page}', function (\Illuminate\Http\Request $request, SitePage $page) {
         abort_unless(auth()->user()->isAdmin(),403);
         $data=$request->validate(['title'=>['required','string','max:180'],'content_json'=>['nullable','string','max:500000'],'meta_title'=>['nullable','string','max:180'],'meta_description'=>['nullable','string','max:320'],'is_published'=>['sometimes','boolean']]);
-        if (array_key_exists('content_json', $data)) {\n            try { $data['content'] = $data['content_json'] === null || $data['content_json'] === '' ? [] : json_decode($data['content_json'], true, 512, JSON_THROW_ON_ERROR); }\n            catch (\\JsonException $e) { return back()->withErrors(['content_json' => 'Page content must be valid JSON.'])->withInput(); }\n            unset($data['content_json']);\n        }\n        $data['is_published'] = $request->boolean('is_published');\n        $page->update($data);
+        if (array_key_exists('content_json', $data)) {
+            try { $data['content'] = $data['content_json'] === null || $data['content_json'] === '' ? [] : json_decode($data['content_json'], true, 512, JSON_THROW_ON_ERROR); }
+            catch (\JsonException $e) { return back()->withErrors(['content_json' => 'Page content must be valid JSON.'])->withInput(); }
+            unset($data['content_json']);
+        }
+        $data['is_published'] = $request->boolean('is_published');
+        $page->update($data);
         return back()->with('success','Page updated.');
     })->name('pages.update');
 });
