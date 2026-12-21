@@ -144,7 +144,7 @@ content="sourcing in RSA, Truck breakdown First Help on our roads including all 
                     <h6 class="text-secondary text-uppercase">Get In Touch</h6>
                     <h1 class="mb-4">We Can Take Your Good Anymore</h1>                  
                     <div class="bg-light p-4">
-						<form action="https://formspree.io/f/xwpngplg" method="post"> 
+						<form action="/api/enquiries" method="post"> 
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <div class="form-floating">
