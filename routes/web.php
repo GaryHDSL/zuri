@@ -86,7 +86,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         abort_unless(auth()->user()->isAdmin(),403);
         $data=$request->validate(['title'=>['required','string','max:180'],'content_json'=>['nullable','string','max:500000'],'meta_title'=>['nullable','string','max:180'],'meta_description'=>['nullable','string','max:320'],'is_published'=>['sometimes','boolean']]);
         if (array_key_exists('content_json', $data)) {
-            try { $data['content'] = $data['content_json'] === null || $data['content_json'] === '' ? [] : json_decode($data['content_json'], true, 512, JSON_THROW_ON_ERROR); }
+            try { $decoded = $data['content_json'] === null || $data['content_json'] === '' ? [] : json_decode($data['content_json'], true, 512, JSON_THROW_ON_ERROR);\n                if (!is_array($decoded)) throw new \\JsonException('Content must be a JSON object or array.');\n                $data['content'] = $decoded; }
             catch (\JsonException $e) { return back()->withErrors(['content_json' => 'Page content must be valid JSON.'])->withInput(); }
             unset($data['content_json']);
         }
