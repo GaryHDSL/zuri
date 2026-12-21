@@ -10,15 +10,15 @@ class EnquiryController extends Controller
     public function store(Request $request)
     {
         $input = $request->all();
-        $details = $input['message'] ?? $input['details'] ?? $input['description'] ?? '';
-        $service = $input['service'] ?? $input['subject'] ?? $input['form_type'] ?? 'General enquiry';
-        $company = $input['company'] ?? null;
+        $details = $input['message'] ?? $input['details'] ?? $input['description'] ?? $input[' Special Message'] ?? '';
+        $service = $input['service'] ?? $input['subject'] ?? $input['Service Looking'] ?? $input['form_type'] ?? 'General enquiry';
+        $company = $input['company'] ?? $input['Company'] ?? null;
         if ($company) $details = "Company: {$company}\n\n".$details;
 
         $data = validator([
-            'name' => $input['name'] ?? null,
-            'email' => $input['email'] ?? null,
-            'phone' => $input['phone'] ?? null,
+            'name' => $input['name'] ?? $input['Client Name'] ?? $input['Name'] ?? null,
+            'email' => $input['email'] ?? $input['Email'] ?? null,
+            'phone' => $input['phone'] ?? $input['Mobile Number'] ?? null,
             'subject' => $service,
             'message' => $details,
         ], [
