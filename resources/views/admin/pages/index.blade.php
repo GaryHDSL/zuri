@@ -2,6 +2,7 @@
 @section('title','Website content management')
 @section('content')
 <h1>Website content</h1>
+<p><a href="{{ route('admin.enquiries.index') }}">Open customer enquiries</a></p>
 <p>Edit the title, search metadata and structured page content stored in Zuri's PostgreSQL database.</p>
 @if($errors->any())<p class="error">{{ $errors->first() }}</p>@endif
 @foreach($pages as $page)
