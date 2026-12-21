@@ -1,0 +1,35 @@
+name: Laravel checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, laravel-migration]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      SESSION_DRIVER: file
+      CACHE_STORE: array
+      MAIL_MAILER: array
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_pgsql, bcmath, intl, zip
+          coverage: none
+      - name: Validate Composer manifest
+        run: composer validate --strict
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Check Laravel boots
+        run: php artisan route:list --except-vendor
+      - name: Check PHP syntax
+        run: find app bootstrap config database routes -name '*.php' -print0 | xargs -0 -n1 php -l
