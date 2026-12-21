@@ -3,4 +3,4 @@
 define('LARAVEL_START', microtime(true));
 require __DIR__.'/vendor/autoload.php';
 $app=require_once __DIR__.'/bootstrap/app.php';
-exit($app->handleCommand(new Symfony\\Component\\Console\\Input\\ArgvInput));
+exit($app->handleCommand(new Symfony\Component\Console\Input\ArgvInput));

@@ -1,10 +1,10 @@
 <?php
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Hash;
-use Illuminate\\Support\\Facades\\Route;
-use Illuminate\\Support\\Facades\\Schema;
-use Illuminate\\Support\\Str;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 $clean=static fn($v,$n=2000)=>is_string($v)?mb_substr(trim($v),0,$n):'';
 $getUser=static function(Request $r){
@@ -16,7 +16,7 @@ $admin=static function(Request $r)use($getUser){$u=$getUser($r);$e=strtolower(tr
 Route::get('/health',function(){
  try{DB::select('SELECT 1');$tables=['enquiries','users','sessions','password_reset_tokens'];foreach($tables as $t)if(!Schema::hasTable($t))return response()->json(['ok'=>false,'database'=>'connected','engine'=>'postgresql','schema'=>'incomplete','missing_table'=>$t],503);
  return response()->json(['ok'=>true,'database'=>'connected','engine'=>'postgresql','schema'=>'ready','tables'=>$tables,'administrator_email_configured'=>filled(env('ADMIN_EMAIL')),'password_recovery_email_configured'=>filled(env('RESEND_API_KEY'))]);}
- catch(\\Throwable $e){report($e);return response()->json(['ok'=>false,'database'=>'error','engine'=>'postgresql','error'=>'Database connection or schema check failed.'],503);}
+ catch(\Throwable $e){report($e);return response()->json(['ok'=>false,'database'=>'error','engine'=>'postgresql','error'=>'Database connection or schema check failed.'],503);}
 });
 Route::post('/enquiries',function(Request $r)use($clean){
  if($r->header('Origin')&&$r->header('Origin')!==$r->getSchemeAndHttpHost())return response()->json(['ok'=>false,'error'=>'Invalid request origin.'],403);
@@ -28,7 +28,7 @@ Route::post('/enquiries',function(Request $r)use($clean){
  if($name===''||!filter_var($email,FILTER_VALIDATE_EMAIL))return response()->json(['ok'=>false,'error'=>'Please provide your name and a valid email address.'],400);
  $p=[];foreach(['role','mineral','quantity','origin','destination','grade','subject','location']as $k){$v=$clean($d[$k]??'',500);if($v!=='')$p[$k]=$v;}
  try{DB::table('enquiries')->insert(['id'=>(string)Str::uuid(),'form_type'=>$type,'name'=>$name,'email'=>$email,'phone'=>$clean($d['phone']??'',60),'company'=>$clean($d['company']??'',180),'service'=>$clean($d['service']??($d['mineral']??''),180),'details'=>$clean($d['details']??($d['message']??''),5000),'payload_json'=>json_encode($p,JSON_THROW_ON_ERROR),'source_page'=>$clean($d['source_page']??'',180),'status'=>'new','created_at'=>now()]);return response()->json(['ok'=>true,'message'=>'Your enquiry has been saved securely.'],201);}
- catch(\\Throwable $e){report($e);return response()->json(['ok'=>false,'error'=>'We could not save your enquiry. Please try again.'],500);}
+ catch(\Throwable $e){report($e);return response()->json(['ok'=>false,'error'=>'We could not save your enquiry. Please try again.'],500);}
 });
 Route::post('/auth/register',function(Request $r)use($clean){
  $n=$clean($r->input('name'),120);$e=strtolower($clean($r->input('email'),254));$p=(string)$r->input('password','');
@@ -37,7 +37,7 @@ Route::post('/auth/register',function(Request $r)use($clean){
  $id=(string)Str::uuid();$token=bin2hex(random_bytes(32));
  try{DB::table('users')->insert(['id'=>$id,'name'=>$n,'email'=>$e,'password_hash'=>Hash::make($p),'password_salt'=>'','created_at'=>now()]);DB::table('sessions')->insert(['token_hash'=>hash('sha256',$token),'user_id'=>$id,'expires_at'=>now()->addDays(7),'created_at'=>now()]);
  return response()->json(['ok'=>true,'user'=>['id'=>$id,'name'=>$n,'email'=>$e,'is_admin'=>false]],201)->cookie('zuri_session',$token,10080,'/',null,true,true,false,'lax');}
- catch(\\Illuminate\\Database\\QueryException $x){report($x);return response()->json(['ok'=>false,'error'=>'An account with this email may already exist. Please sign in.'],409);}
+ catch(\Illuminate\Database\QueryException $x){report($x);return response()->json(['ok'=>false,'error'=>'An account with this email may already exist. Please sign in.'],409);}
 });
 Route::post('/auth/login',function(Request $r)use($clean){
  if($r->header('Origin')&&$r->header('Origin')!==$r->getSchemeAndHttpHost())return response()->json(['ok'=>false,'error'=>'Invalid request origin.'],403);
