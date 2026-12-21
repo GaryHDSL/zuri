@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\Enquiry;
-use Illuminate\\Http\\Request;
+use App\Models\Enquiry;
+use Illuminate\Http\Request;
 
 class EnquiryController extends Controller
 {
@@ -13,7 +13,7 @@ class EnquiryController extends Controller
         $details = $input['message'] ?? $input['details'] ?? $input['description'] ?? '';
         $service = $input['service'] ?? $input['subject'] ?? $input['form_type'] ?? 'General enquiry';
         $company = $input['company'] ?? null;
-        if ($company) $details = "Company: {$company}\\n\\n".$details;
+        if ($company) $details = "Company: {$company}\n\n".$details;
 
         $data = validator([
             'name' => $input['name'] ?? null,
