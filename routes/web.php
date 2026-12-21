@@ -39,3 +39,18 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
         return back()->with('success','Page updated.');
     })->name('pages.update');
 });
+
+
+// Legacy public URLs now resolve to Laravel Blade views; published CMS pages remain database-backed.
+Route::get('/{slug}.html', function (string $slug) {
+    return redirect()->route('site.legacy', ['slug' => $slug], 301);
+})->where('slug', '[a-z0-9-]+');
+
+Route::get('/{slug}', function (string $slug) {
+    abort_unless(preg_match('/^[a-z0-9-]+$/', $slug), 404);
+    if (view()->exists('site.'.$slug)) {
+        return view('site.'.$slug);
+    }
+    $page = SitePage::where('slug', $slug)->where('is_published', true)->firstOrFail();
+    return view('pages.show', compact('page'));
+})->where('slug', '[a-z0-9-]+')->name('site.legacy');
