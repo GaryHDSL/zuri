@@ -6,10 +6,10 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Models\SitePage;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    $page = SitePage::where('slug','home')->where('is_published',true)->first();
-    return view('pages.home', compact('page'));
-})->name('home');
+Route::get('/', fn () => view('site.home'))->name('home');
+Route::view('/about', 'site.about')->name('site.about');
+Route::view('/service', 'site.service')->name('site.service');
+Route::view('/contact', 'site.contact')->name('site.contact');
 
 Route::get('/pages/{slug}', function (string $slug) {
     $page = SitePage::where('slug',$slug)->where('is_published',true)->firstOrFail();
