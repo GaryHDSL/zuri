@@ -7,7 +7,10 @@ use App\Models\SitePage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {\n    $page = SitePage::where('slug', 'home')->where('is_published', true)->first();\n    return $page ? view('pages.home', compact('page')) : view('site.home');\n})->name('home');
+Route::get('/', function () {
+    $page = SitePage::where('slug', 'home')->where('is_published', true)->first();
+    return $page ? view('pages.home', compact('page')) : view('site.home');
+})->name('home');
 Route::view('/about', 'site.about')->name('site.about');
 Route::view('/service', 'site.service')->name('site.service');
 Route::view('/contact', 'site.contact')->name('site.contact');
