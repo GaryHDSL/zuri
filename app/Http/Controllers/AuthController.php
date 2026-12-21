@@ -27,7 +27,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name'=>['required','string','max:120'],
-            'email'=>['required','email','max:190','unique:users,email'],
+            'email'=>['required','email','max:190','unique:zuri_users,email'],
             'password'=>['required','confirmed',Password::min(10)->letters()->numbers()],
         ]);
         $user = User::create([...$data, 'role'=>'customer']);
