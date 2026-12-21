@@ -28,8 +28,6 @@ class DatabaseSeeder extends Seeder
             'team'=>'Partners',
             'ceased'=>'Ceased and Unclaimed Goods',
             'complains'=>'Complaints',
-            'account'=>'Customer Account',
-            'dashboard'=>'Customer Dashboard',
         ];
 
         foreach ($pages as $slug => $title) {
