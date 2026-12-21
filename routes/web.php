@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\PasswordResetController;
 use App\Models\SitePage;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,13 @@ Route::view('/register','auth.register')->middleware('guest')->name('register');
 Route::post('/login',[AuthController::class,'login'])->middleware('guest')->name('login.store');
 Route::post('/register',[AuthController::class,'register'])->middleware('guest')->name('register.store');
 Route::post('/logout',[AuthController::class,'logout'])->middleware('auth')->name('logout');
+
+Route::get('/forgot-password',[PasswordResetController::class,'requestForm'])->middleware('guest')->name('password.request');
+Route::post('/forgot-password',[PasswordResetController::class,'sendLink'])->middleware(['guest','throttle:5,1'])->name('password.email');
+Route::get('/reset-password/{token}',[PasswordResetController::class,'resetForm'])->middleware('guest')->name('password.reset');
+Route::post('/reset-password',[PasswordResetController::class,'reset'])->middleware('guest')->name('password.update');
+
+
 
 Route::get('/auth/google',[GoogleAuthController::class,'redirect'])->middleware('guest')->name('google.redirect');
 Route::get('/auth/google/callback',[GoogleAuthController::class,'callback'])->middleware('guest')->name('google.callback');
