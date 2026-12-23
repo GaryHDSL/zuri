@@ -2,23 +2,9 @@
 
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
-use App\Models\Admin;
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Throwable;
-
-Artisan::command('db:check', function () {
-    try {
-        DB::selectOne('select 1 as connection_ok');
-    } catch (Throwable) {
-        $this->error('Database connection failed. Check the Zuri Railway PostgreSQL variables and service logs.');
-        return 1;
-    }
-
-    $this->info('Database connection successful.');
-    return 0;
-})->purpose('Safely verify the configured database connection without showing credentials');
+use Illuminate\Support\Str;
 
 Artisan::command('admin:create', function () {
     $email = strtolower(trim((string) env('ADMIN_EMAIL')));
@@ -28,8 +14,8 @@ Artisan::command('admin:create', function () {
         return 1;
     }
 
-    if (DB::table('admins')->exists() || DB::table('users')->whereRaw('LOWER(email) = ?', [$email])->exists()) {
-        $this->error('First administrator setup is already complete or ADMIN_EMAIL is already in use. No account was changed.');
+    if (DB::table('users')->whereRaw('LOWER(email) = ?', [$email])->exists()) {
+        $this->error('A user with ADMIN_EMAIL already exists. No account was changed.');
         return 1;
     }
 
@@ -47,25 +33,16 @@ Artisan::command('admin:create', function () {
     }
 
     try {
-        DB::transaction(function () use ($name, $email, $password): void {
-            if (DB::connection()->getDriverName() === 'pgsql') {
-                DB::statement('LOCK TABLE admins IN EXCLUSIVE MODE');
-            }
-            if (Admin::query()->exists() || User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                throw new \RuntimeException('Administrator setup already completed.');
-            }
-            $user = User::create([
-                'name' => $name, 'email' => $email,
-                'password_hash' => Hash::make($password), 'password_salt' => '',
-                'account_type' => 'admin', 'status' => 'active',
-            ]);
-            Admin::create(['user_id' => $user->getKey(), 'permissions' => Admin::PERMISSIONS, 'status' => 'active']);
-        });
+        DB::table('users')->insert([
+            'id' => (string) Str::uuid(),
+            'name' => $name,
+            'email' => $email,
+            'password_hash' => Hash::make($password),
+            'password_salt' => '',
+            'created_at' => now(),
+        ]);
     } catch (QueryException) {
         $this->error('The account could not be created. No existing user was changed.');
-        return 1;
-    } catch (\RuntimeException) {
-        $this->error('First administrator setup is already complete. No account was changed.');
         return 1;
     }
 
