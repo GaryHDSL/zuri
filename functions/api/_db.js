@@ -1,3 +1,4 @@
+    .replace(/datetime\(\s*([a-z_][a-z0-9_.]*)\s*\)/gi, "$1");
 import postgres from "postgres";
 
 const clients = new WeakMap();
