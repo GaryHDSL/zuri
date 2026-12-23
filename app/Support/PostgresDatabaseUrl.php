@@ -6,11 +6,7 @@ use InvalidArgumentException;
 
 final class PostgresDatabaseUrl
 {
-    /**
-     * Normalize a PostgreSQL URL for the libpq version shipped in the app image.
-     * PostgreSQL/libpq releases that do not support sslrootcert=system interpret
-     * "system" as a literal CA file path. TLS remains required for every URL.
-     */
+    /** Use the system CA bundle shipped in the application image and verify the server hostname. */
     public static function normalize(?string $url): ?string
     {
         if ($url === null || trim($url) === '') {
@@ -27,13 +23,10 @@ final class PostgresDatabaseUrl
         $query = [];
         parse_str($parts['query'] ?? '', $query);
 
-        if (strtolower((string) ($query['sslrootcert'] ?? '')) === 'system') {
-            unset($query['sslrootcert']);
-        }
-
         // URL query parameters take precedence over Laravel's connection config.
-        // Replace any supplied value so DATABASE_URL cannot turn TLS off.
-        $query['sslmode'] = 'require';
+        // Replace supplied values so DATABASE_URL cannot disable TLS or server verification.
+        $query['sslmode'] = 'verify-full';
+        $query['sslrootcert'] = '/etc/ssl/certs/ca-certificates.crt';
 
         $host = $parts['host'] ?? '';
         if (str_contains($host, ':') && ! str_starts_with($host, '[')) {

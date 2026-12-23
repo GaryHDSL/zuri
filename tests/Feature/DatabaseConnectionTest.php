@@ -10,18 +10,18 @@ use Tests\TestCase;
 
 class DatabaseConnectionTest extends TestCase
 {
-    public function test_database_url_keeps_required_tls_and_removes_unsupported_system_root_cert(): void
+    public function test_database_url_requires_verified_tls_and_uses_system_ca_bundle(): void
     {
         $url = PostgresDatabaseUrl::normalize(
-            'postgresql://user:encoded%40password@db.example:5432/nova8i?sslmode=disable&sslrootcert=system&application_name=zuri'
+            'postgresql://user:encoded%40password@db.example:5432/postgres?sslmode=disable&sslrootcert=system&application_name=zuri'
         );
         $parts = parse_url($url);
         parse_str($parts['query'], $query);
 
-        $this->assertSame('require', $query['sslmode']);
-        $this->assertArrayNotHasKey('sslrootcert', $query);
+        $this->assertSame('verify-full', $query['sslmode']);
+        $this->assertSame('/etc/ssl/certs/ca-certificates.crt', $query['sslrootcert']);
         $this->assertSame('zuri', $query['application_name']);
-        $this->assertSame('nova8i', ltrim($parts['path'], '/'));
+        $this->assertSame('postgres', ltrim($parts['path'], '/'));
         $this->assertSame('encoded%40password', $parts['pass']);
     }
 
@@ -33,15 +33,22 @@ class DatabaseConnectionTest extends TestCase
 
     public function test_database_check_command_reports_success_without_connection_details(): void
     {
-        DB::shouldReceive('selectOne')->once()->with('select 1 as connection_ok')->andReturn((object) ['connection_ok' => 1]);
+        DB::shouldReceive('connection')->once()->andReturn(new class {
+            public function getDriverName(): string { return 'pgsql'; }
+        });
+        DB::shouldReceive('selectOne')->once()->with('SELECT current_database() AS database_name')
+            ->andReturn((object) ['database_name' => 'postgres']);
 
         $this->artisan('db:check')
-            ->expectsOutput('Database connection successful.')
+            ->expectsOutput('PlanetScale PostgreSQL nova8i connection successful; TLS is active.')
             ->assertExitCode(0);
     }
 
     public function test_database_check_command_hides_driver_exception_details(): void
     {
+        DB::shouldReceive('connection')->once()->andReturn(new class {
+            public function getDriverName(): string { return 'pgsql'; }
+        });
         DB::shouldReceive('selectOne')->once()->andThrow(new RuntimeException('private-password-and-url'));
 
         $this->assertSame(1, Artisan::call('db:check'));

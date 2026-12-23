@@ -1,35 +1,30 @@
 <?php
 
 use App\Support\PostgresDatabaseUrl;
-use InvalidArgumentException;
 
 $isProduction = env('APP_ENV') === 'production';
 $requestedConnection = env('DB_CONNECTION', 'pgsql');
 
 if ($isProduction && strtolower((string) $requestedConnection) !== 'pgsql') {
-    throw new InvalidArgumentException('Production requires DB_CONNECTION=pgsql.');
+    throw new \InvalidArgumentException('Production requires DB_CONNECTION=pgsql.');
 }
 
 $databaseUrl = PostgresDatabaseUrl::normalize(env('DATABASE_URL'));
-$databaseSslMode = strtolower((string) env('DB_SSLMODE', 'require'));
+$databaseSslMode = 'verify-full';
 $databaseHost = env('DB_HOST', $isProduction ? null : '127.0.0.1');
 $databaseName = env('DB_DATABASE', $isProduction ? null : 'forge');
 $databaseUser = env('DB_USERNAME', $isProduction ? null : 'forge');
 
-if (! in_array($databaseSslMode, ['require', 'verify-ca', 'verify-full'], true)) {
-    throw new InvalidArgumentException('PostgreSQL SSL mode must require encrypted connections.');
-}
-
 if ($isProduction) {
     $urlParts = $databaseUrl === null ? [] : parse_url($databaseUrl);
-    $effectiveHost = $urlParts['host'] ?? $databaseHost;
-    $effectiveName = isset($urlParts['path']) ? ltrim($urlParts['path'], '/') : $databaseName;
-    $effectiveUser = $urlParts['user'] ?? $databaseUser;
-    $effectivePassword = $urlParts['pass'] ?? env('DB_PASSWORD');
+    $effectiveName = isset($urlParts['path']) ? ltrim($urlParts['path'], '/') : null;
+    $effectiveHost = $urlParts['host'] ?? null;
+    $effectiveUser = $urlParts['user'] ?? null;
+    $effectivePassword = $urlParts['pass'] ?? null;
 
-    if (! $effectiveHost || in_array(strtolower((string) $effectiveHost), ['localhost', '127.0.0.1', '::1'], true)
-        || strtolower((string) $effectiveName) !== 'nova8i' || ! $effectiveUser || ! $effectivePassword) {
-        throw new InvalidArgumentException('Production PostgreSQL connection settings are incomplete or unsafe.');
+    if (! $effectiveHost || ! str_ends_with(strtolower((string) $effectiveHost), '.pg.psdb.cloud')
+        || strtolower((string) $effectiveName) !== 'postgres' || ! $effectiveUser || ! $effectivePassword) {
+        throw new \InvalidArgumentException('Production requires a PlanetScale PostgreSQL DATABASE_URL for the nova8i service.');
     }
 }
 
