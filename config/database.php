@@ -1,7 +1,6 @@
 <?php
 
-use App\Support\PostgresDatabaseUrl;
-use InvalidArgumentException;
+use App\\Support\\PostgresDatabaseUrl;
 
 $isProduction = env('APP_ENV') === 'production';
 $requestedConnection = env('DB_CONNECTION', 'pgsql');
