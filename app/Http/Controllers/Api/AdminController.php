@@ -26,6 +26,10 @@ class AdminController
             return response()->json(['ok' => false, 'error' => 'Administrator setup is not configured or the setup key is invalid.'], 403);
         }
 
+        if (Admin::query()->exists()) {
+            return response()->json(['ok' => false, 'error' => 'First administrator setup is already complete.'], 409);
+        }
+
         $email = mb_strtolower(trim($data['email']));
         $configuredEmail = mb_strtolower(trim((string) config('zuri.admin_email')));
         if ($configuredEmail === '' || ! hash_equals($configuredEmail, $email)) {
