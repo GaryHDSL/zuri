@@ -111,7 +111,7 @@ class MarketplaceTest extends TestCase
         $response = $this->withHeader('Authorization', 'Bearer '.$this->token($other))->getJson('/api/marketplace/products')->assertOk();
         $this->assertStringNotContainsString('private-seller@example.test', $response->getContent());
         $this->withHeader('Authorization', 'Bearer '.$this->token($admin))->getJson('/api/marketplace/products')->assertForbidden();
-        $this->getJson('/api/marketplace/products')->assertUnauthorized();
+        $this->withHeader('Authorization', '')->getJson('/api/marketplace/products')->assertUnauthorized();
     }
 
     public function test_marketplace_oversight_requires_an_administrator_permission(): void
