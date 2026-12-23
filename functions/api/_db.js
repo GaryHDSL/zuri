@@ -1,4 +1,3 @@
-    .replace(/datetime\(\s*([a-z_][a-z0-9_.]*)\s*\)/gi, "$1");
 import postgres from "postgres";
 
 const clients = new WeakMap();
@@ -16,12 +15,13 @@ function getClient(env) {
 }
 
 function convertSql(source) {
-  let sql = String(source)
+  const sql = String(source)
     .replace(/\s+COLLATE\s+NOCASE/gi, "")
     .replace(/datetime\(\s*'now'\s*,\s*'\+([0-9]+)\s+days?'\s*\)/gi, "(CURRENT_TIMESTAMP + INTERVAL '$1 days')")
     .replace(/datetime\(\s*'now'\s*,\s*'-([0-9]+)\s+minutes?'\s*\)/gi, "(CURRENT_TIMESTAMP - INTERVAL '$1 minutes')")
     .replace(/datetime\(\s*'now'\s*,\s*'\+([0-9]+)\s+minutes?'\s*\)/gi, "(CURRENT_TIMESTAMP + INTERVAL '$1 minutes')")
-    .replace(/datetime\(\s*'now'\s*\)/gi, "CURRENT_TIMESTAMP");
+    .replace(/datetime\(\s*'now'\s*\)/gi, "CURRENT_TIMESTAMP")
+    .replace(/datetime\(\s*([a-z_][a-z0-9_.]*)\s*\)/gi, "$1");
   let out = "", n = 0, quote = null;
   for (let i = 0; i < sql.length; i++) {
     const c = sql[i];
