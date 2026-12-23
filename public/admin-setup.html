@@ -19,6 +19,8 @@
 <input id="setup-key" type="password" required autocomplete="off" spellcheck="false">
 <label for="full-name">Full name</label>
 <input id="full-name" required minlength="2" maxlength="120" autocomplete="name">
+<label for="admin-email">Configured administrator email</label>
+<input id="admin-email" type="email" required maxlength="254" autocomplete="email">
 <label for="new-password">Create password</label>
 <input id="new-password" type="password" required minlength="12" maxlength="200" autocomplete="new-password">
 <p class="hint">Use at least 12 characters. Keep your password private.</p>
@@ -31,6 +33,7 @@
   const form=document.getElementById("setup-form");
   const key=document.getElementById("setup-key");
   const name=document.getElementById("full-name");
+  const email=document.getElementById("admin-email");
   const password=document.getElementById("new-password");
   const button=document.getElementById("submit-button");
   const message=document.getElementById("message");
@@ -45,7 +48,7 @@
         credentials:"same-origin",
         cache:"no-store",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({setup_token:key.value,name:name.value,password:password.value})
+        body:JSON.stringify({setup_token:key.value,name:name.value,email:email.value,password:password.value})
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.ok)throw new Error(data.error||"Setup could not be completed.");
