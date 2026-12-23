@@ -1,59 +1,34 @@
-# Zuri Python API (parallel rollout)
+# Zuri FastAPI service
 
-This FastAPI service is an additive replacement candidate for the Laravel API. It does not replace the Laravel service or change the website routing. Deploy it as a separate Railway service until the checks below pass.
+This is a parallel API service. Laravel remains the production application and the frontend's current service until the Python API passes integration and acceptance tests. Do not change DNS, the Laravel Railway service, or production routing as part of deploying this service.
 
-## Runtime
+## Railway service setup
 
-- Python 3.12+
-- FastAPI + Uvicorn
-- Psycopg 3 (PostgreSQL)
-- PlanetScale PostgreSQL
-- Existing Zuri static frontend remains unchanged
+Create a separate Railway service from the same repository with root directory `/python-backend`.
 
-## Environment
+- Build command: `pip install -r requirements.txt`
+- Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Healthcheck path: `/api/health`
+- Set `DATABASE_URL` in Railway's encrypted Variables UI to the PlanetScale PostgreSQL connection for `nova8i`. Do not put it in Git, a build argument, or logs.
+- Set `COOKIE_SECURE=true` and `ACCOUNT_SESSION_DAYS=7`.
+- Optional pool size: `DB_POOL_MAX_SIZE` (default 8; max 50).
 
-Set `DATABASE_URL` to the PlanetScale PostgreSQL connection string in Railway Variables (secret). Never commit it. Set `COOKIE_SECURE=true` in production. The service listens on Railway's `PORT`. The repository is a monorepo: create a separate Railway service connected to this repo and set its Root Directory to `/python-backend`. Set the Build Command to `pip install -r requirements.txt` and the Start Command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Use `/api/health` as the healthcheck path. These settings belong in the Railway service dashboard for a new service; Railway's legacy `railway.json` config-as-code is deprecated for new services.
+The service requires a PlanetScale PostgreSQL hostname ending in `.pg.psdb.cloud`, database path `postgres`, and verifies TLS with `sslmode=verify-full` and a CA bundle. Use only the connection string supplied for the intended `nova8i` database. A successful build or health response from a local fake DB does not prove Railway-to-PlanetScale connectivity. `/api/health` checks connectivity and required tables and returns no database name or credentials.
 
-## Database preparation
+## Data and migrations
 
-Run `migrations/postgres/0003_python_backend.sql` in the same PlanetScale database before starting this API. This only creates the additive `account_profiles` table; it does not alter, drop, or rewrite existing users or the 15 existing application tables.
+The service targets the existing text-ID PostgreSQL schema described by `../migrations/postgres/0001_schema.sql`, `0002_logistics_tables.sql`, and `0003_python_backend.sql`. Existing Laravel tables and rows must be preserved. The service does not auto-run migrations at startup. Review the migration state and schema in the intended database before applying any migration; never point migration commands at production by default.
 
-The profile table stores phone, account type and account status separately because the current `users` table has only the original six columns. Existing users without a profile are treated as active clients until an administrator assigns their proper account type. New public registrations accept only `client` and `transporter`.
+## Local checks
 
-The current manually-created logistics tables use the column names in `0003_python_backend.sql` and the existing live schema. Do not apply the older draft `0002_logistics_tables.sql` again to an already-populated database.
+Use Python 3.12, install `requirements-dev.txt`, then run `python -m compileall -q app tests` and `python -m pytest -q`. The live integration test requires a separately provisioned disposable database via `TEST_DATABASE_URL`; the suite deliberately does not use `DATABASE_URL` for writes.
 
-## Run locally
+## Current implementation boundary
 
-```bash
-cd python-backend
-python -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-export DATABASE_URL='postgresql://...'
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-```
+Implemented in this parallel service: account registration/login/logout/session lookup, Laravel bcrypt and legacy PBKDF2 password verification, enquiries, owned company creation/listing, transporter profile and vehicle registration, load listing/publishing, booking applications, quotation creation, and dashboard counts.
 
-## Initial API routes
+Still required before this service can replace or receive production traffic: email verification and password reset delivery/completion; login/reset rate limiting; full company/profile/vehicle/load/booking/quotation lifecycle management; invoices and payments; private document storage/verification; notifications and messaging; administrative APIs; end-to-end Laravel frontend contract checks; and a real dedicated PlanetScale schema/workflow test. The current API does not claim those features are complete.
 
-- `GET /api/health`
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `POST /api/auth/logout`
-- `GET /api/loads`
-- `POST /api/loads` (client)
-- `GET /api/transporter/profile`
-- `POST /api/transporter/vehicles` (transporter)
+## Rollback
 
-The API retains the `zuri_session` HttpOnly cookie and the original `users` / `sessions` / `password_reset_tokens` tables. Legacy PBKDF2 password hashes are verified and upgraded to bcrypt after a successful login; Laravel bcrypt hashes are also accepted.
-
-## Safety and rollout
-
-1. Keep the Laravel service live.
-2. Apply the additive SQL migration and verify it.
-3. Deploy this service separately with the same PlanetScale database URL.
-4. Verify `/api/health`, then test registration and login with dedicated test accounts (one client and one transporter).
-5. Verify that sessions are stored and revoked and that a client can publish a load and a transporter can register a vehicle.
-6. Only after frontend contract tests and a full smoke test should routing be switched. Do not delete Laravel until the Python service has run successfully in production and a rollback window has passed.
-
-This initial parallel slice deliberately does not claim parity for Google OAuth, email password reset delivery, admin permissions, marketplace products, quotation/invoice workflows, or document uploads. Those remain on Laravel until implemented and tested in later phases.
+Keep the Laravel service and its routing active. If this service fails, stop or roll back only the separate Python Railway service; frontend traffic remains on Laravel. Do not drop existing database tables or reverse shared migrations as part of an application rollback.
