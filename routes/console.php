@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\\Database\\QueryException;
-use Illuminate\\Support\\Facades\\Artisan;
-use App\\Models\\Admin;
-use App\\Models\\User;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Hash;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Artisan;
+use App\Models\Admin;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 Artisan::command('db:check', function () {
     try {
@@ -51,7 +51,7 @@ Artisan::command('admin:create', function () {
                 DB::statement('LOCK TABLE admins IN EXCLUSIVE MODE');
             }
             if (Admin::query()->exists() || User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                throw new \\RuntimeException('Administrator setup already completed.');
+                throw new \RuntimeException('Administrator setup already completed.');
             }
             $user = User::create([
                 'name' => $name, 'email' => $email,
@@ -63,7 +63,7 @@ Artisan::command('admin:create', function () {
     } catch (QueryException) {
         $this->error('The account could not be created. No existing user was changed.');
         return 1;
-    } catch (\\RuntimeException) {
+    } catch (\RuntimeException) {
         $this->error('First administrator setup is already complete. No account was changed.');
         return 1;
     }
