@@ -41,10 +41,13 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, stored_hash: str, salt: str | None) -> tuple[bool, bool]:
     """Return (valid, is_legacy_pbkdf2)."""
     if salt:
-        candidate = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), salt.encode("utf-8"), 210000, dklen=32
-        ).hex()
-        return secrets.compare_digest(candidate, stored_hash or ""), True
+        candidates = [
+            hashlib.pbkdf2_hmac(
+                "sha256", password.encode("utf-8"), salt.encode("utf-8"), 210000, dklen=size
+            ).hex()
+            for size in (32, 64)
+        ]
+        return any(secrets.compare_digest(candidate, stored_hash or "") for candidate in candidates), True
     if not stored_hash.startswith(("$2a$", "$2b$", "$2y$")):
         return False, False
     normalized = "$2b$" + stored_hash[4:] if stored_hash.startswith("$2y$") else stored_hash
