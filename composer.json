@@ -1,5 +1,6 @@
 {
   "name": "zuri/logistics-group",
+  "description": "Zuri Logistics Group Laravel logistics and marketplace platform.",
   "type": "project",
   "require": {
     "php": "^8.2",
