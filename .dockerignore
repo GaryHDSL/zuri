@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+.ssh/
+Johannesburg@15*
+node_modules
+vendor
+tests
+storage/logs/*

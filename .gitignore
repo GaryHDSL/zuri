@@ -8,3 +8,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 ~$*
+.ssh/
+/Johannesburg@15
+/Johannesburg@15.pub
