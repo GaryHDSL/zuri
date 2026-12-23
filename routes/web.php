@@ -7,4 +7,6 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 
 Route::get('/', fn () => response()->file(public_path('site-home.html')));
 Route::get('/index.html', fn () => response()->file(public_path('site-home.html')));
+Route::get('/account', fn () => response()->file(public_path('account.html')));
+Route::get('/account/', fn () => response()->file(public_path('account.html')));
 Route::get('/up', fn () => response()->json(['ok'=>true,'service'=>'zuri-laravel']));
