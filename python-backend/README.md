@@ -12,7 +12,7 @@ This FastAPI service is an additive replacement candidate for the Laravel API. I
 
 ## Environment
 
-Set `DATABASE_URL` to the PlanetScale PostgreSQL connection string in Railway secrets. Never commit it. Set `COOKIE_SECURE=true` in production. The service listens on Railway's `PORT`.
+Set `DATABASE_URL` to the PlanetScale PostgreSQL connection string in Railway Variables (secret). Never commit it. Set `COOKIE_SECURE=true` in production. The service listens on Railway's `PORT`. The repository is a monorepo: create a separate Railway service connected to this repo and set its Root Directory to `/python-backend`. Set the Build Command to `pip install -r requirements.txt` and the Start Command to `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Use `/api/health` as the healthcheck path. These settings belong in the Railway service dashboard for a new service; Railway's legacy `railway.json` config-as-code is deprecated for new services.
 
 ## Database preparation
 
