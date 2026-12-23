@@ -1,5 +1,5 @@
 FROM php:8.3-cli-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev unzip git \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libpq-dev unzip git \
     && docker-php-ext-install pdo_pgsql \
     && php -m | grep -q '^pdo_pgsql$' \
     && rm -rf /var/lib/apt/lists/*
@@ -15,4 +15,4 @@ RUN mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sess
 ENV APP_ENV=production
 EXPOSE 8080
 USER www-data
-CMD ["sh","-c","php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"]
+CMD ["sh","-c","php artisan migrate --force && exec php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"]
