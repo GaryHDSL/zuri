@@ -1,26 +1,32 @@
-# Zuri modular D1 migration
+# Zuri modular Cloudflare D1 architecture
 
-## Cloudflare resources
+## Databases and bindings
 
-The five module databases have been created and bound to both Pages environments (preview and production). The original `zuri` database remains bound as the compatibility database during migration.
+The Cloudflare Pages project `zuri` has five module databases bound in preview and production:
 
-## Apply / verify schema
+- `zuri_users`: users, sessions, password reset tokens.
+- `zuri_logistics`: enquiries, companies, trucks, drivers, loads, bookings, quotations.
+- `zuri_finance`: invoices and payments.
+- `zuri_documents`: document metadata (file bytes belong in object storage).
+- `zuri_notifications`: messages and notifications.
 
-The module schemas are recorded in:
-- `migrations/d1/0001_users.sql`
-- `migrations/d1/0002_logistics.sql`
-- `migrations/d1/0003_finance.sql`
-- `migrations/d1/0004_documents.sql`
-- `migrations/d1/0005_notifications.sql`
+The original `zuri` binding remains configured as a rollback/compatibility database. Do not delete it during this migration.
 
-These migrations have already been applied to the corresponding Cloudflare D1 databases. Each database records its schema version in `_schema_migrations`.
+## API routing
 
-## Runtime routing
+- Registration, login, current-user, logout, administrator bootstrap and password recovery/reset use `zuri_users`.
+- Public enquiries and administrator enquiry list/status updates use `zuri_logistics`. Administrator session validation uses `zuri_users`.
+- Finance, document and notification tables are provisioned, but no existing public Pages API endpoints for these modules have been redirected yet. Add and test those endpoints before claiming those modules are fully operational.
+- `GET /api/health` checks all five databases and their required tables.
 
-`functions/api/_db.js` exports one getter per D1 binding. Existing `getDb(env)` still returns the legacy `zuri` binding so existing routes continue to work. Move each API route to its module getter only after its SQL has been checked against that module's schema.
+## Schema migrations
 
-## Data migration and cutover
+The SQL files in `migrations/d1/` are the source-controlled schema definitions. The five database schemas were applied directly and verified. Each database has a `_schema_migrations` row for its initial schema version.
 
-A live source check found zero rows in the legacy `users`, `enquiries`, `sessions`, and `password_reset_tokens` tables at the time of setup. No user or enquiry records therefore needed copying. Session and password-reset tokens should not be copied during a future cutover; users should sign in again and request new reset tokens.
+## Data migration
 
-Do not remove the legacy `zuri` database or change the active API database routing until all routes have been migrated and tested. These databases are additive infrastructure, not a completed application cutover.
+The original production D1 database contained only the four legacy tables `users`, `sessions`, `password_reset_tokens`, and `enquiries` (plus Cloudflare's internal `_cf_KV`). The observed user/session/reset/enquiry row counts were zero when the new module databases were provisioned. No records were copied. Existing legacy tables remain intact.
+
+## Deployment and rollback
+
+Deploy the feature branch to the Cloudflare Pages preview environment first. Verify `/api/health`, registration/login/logout, password recovery and enquiry submission/list/update before merging to `main`. Production cutover is the merge/deploy step. To roll back, revert the routing changes while retaining all six D1 bindings. Do not drop the legacy database.
