@@ -1,4 +1,4 @@
-import { getNotificationsDb } from "./_db.js";
+import { getNotificationsDb, getUsersDb } from "./_db.js";
 import { getSessionUser, isAdmin } from "./_auth.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -25,7 +25,9 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON body." }, 400); }
   const userId = clean(body.user_id,80), title = clean(body.title,180), message = clean(body.body,2000);
   if (!userId || !title || !message) return json({ ok: false, error: "user_id, title and body are required." }, 400);
-  const exists = await (await import("./_db.js")).getUsersDb(env).prepare("SELECT id FROM users WHERE id=?").bind(userId).first();
+  const usersDb = getUsersDb(env);
+  if (!usersDb) return json({ ok: false, error: "Users database is not configured." }, 503);
+  const exists = await usersDb.prepare("SELECT id FROM users WHERE id=?").bind(userId).first();
   if (!exists) return json({ ok: false, error: "User not found." }, 404);
   const id = crypto.randomUUID();
   await db.prepare("INSERT INTO notifications (id,user_id,type,title,body,data_json) VALUES (?,?,?,?,?,?)")
