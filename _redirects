@@ -1,0 +1,2 @@
+/login.html /account 301
+/register.html /account?mode=register 301
