@@ -9,7 +9,7 @@
 
   ['zuriAccountLink', 'zuriDashboardLink', 'zuriSignOut'].forEach((id) => {
     const old = document.getElementById(id);
-    if (old) old.hidden = true;
+    if (old) { old.hidden = true; old.style.setProperty('display', 'none', 'important'); }
   });
 
   const style = document.createElement('style');
@@ -59,6 +59,10 @@
         return;
       }
       document.documentElement.dataset.zuriView = 'authenticated';
+      if (window.location.pathname === '/account.html' && !new URLSearchParams(window.location.search).has('google_error')) {
+        window.location.replace(user.is_admin ? '/admin.html' : '/dashboard.html');
+        return;
+      }
       signin.hidden = true;
       dashboard.hidden = false;
       signout.hidden = false;
