@@ -1,11 +1,38 @@
 name = "zuri-logistics"
 compatibility_date = "2026-12-18"
+compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "."
 
+# Legacy database remains bound during the transition.
 [[d1_databases]]
 binding = "zuri"
 database_name = "zuri"
 database_id = "f4d6bd3b-b2d3-492a-b8c0-3faffb248546"
+
+[[d1_databases]]
+binding = "zuri_users"
+database_name = "zuri_users"
+database_id = "46a69064-5c8b-4243-a267-7a65ea30220e"
+
+[[d1_databases]]
+binding = "zuri_logistics"
+database_name = "zuri_logistics"
+database_id = "674cf048-9b90-4c2a-8b80-e4ec9b6ddbb4"
+
+[[d1_databases]]
+binding = "zuri_finance"
+database_name = "zuri_finance"
+database_id = "992af48f-b7be-440e-943a-319ae5c1b953"
+
+[[d1_databases]]
+binding = "zuri_documents"
+database_name = "zuri_documents"
+database_id = "5952dd23-5916-45c9-a126-212db5a82b37"
+
+[[d1_databases]]
+binding = "zuri_notifications"
+database_name = "zuri_notifications"
+database_id = "565536a2-f922-471a-816d-e8a4c6abb2b0"
 
 [vars]
 ADMIN_EMAIL = "susugorger@gmail.com"
