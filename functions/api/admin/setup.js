@@ -1,4 +1,4 @@
-import { getDb } from "../_db.js";
+import { getUsersDb } from "../_db.js";
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
   status,
   headers: {
@@ -36,7 +36,7 @@ async function passwordHash(password, salt) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!getDb(env) || !env.ADMIN_EMAIL) {
+  if (!getUsersDb(env) || !env.ADMIN_EMAIL) {
     return json({
       ok: false,
       error: "Administrator setup is not configured. Database or administrator email is missing."
@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
   const requestId = crypto.randomUUID();
 
   try {
-    const existing = await getDb(env)
+    const existing = await getUsersDb(env)
       .prepare("SELECT id FROM users WHERE email = ? COLLATE NOCASE")
       .bind(email)
       .first();
@@ -91,11 +91,11 @@ export async function onRequestPost({ request, env }) {
     const sessionToken = hex(crypto.getRandomValues(new Uint8Array(32)));
     const sessionHash = await digest(sessionToken);
 
-    await getDb(env).batch([
-      getDb(env).prepare(
+    await getUsersDb(env).batch([
+      getUsersDb(env).prepare(
         "INSERT INTO users (id, name, email, password_hash, password_salt) VALUES (?, ?, ?, ?, ?)"
       ).bind(userId, name, email, passwordHashValue, salt),
-      getDb(env).prepare(
+      getUsersDb(env).prepare(
         "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, datetime('now', '+7 days'))"
       ).bind(sessionHash, userId)
     ]);
