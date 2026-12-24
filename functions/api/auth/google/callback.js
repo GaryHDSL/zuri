@@ -83,7 +83,6 @@ export async function onRequestGet({ request, env }) {
         "SELECT id,name,email,google_id FROM users WHERE email = ? LIMIT 1"
       ).bind(email).first();
       if (user && user.google_id && user.google_id !== googleId) return fail("account_exists");
-      if (!user && env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()) return fail("account_exists");
     }
 
     const sessionToken = b64url(crypto.getRandomValues(new Uint8Array(32)));
@@ -110,7 +109,7 @@ export async function onRequestGet({ request, env }) {
     const response = new Response(null, {
       status: 302,
       headers: {
-        location: new URL("/dashboard.html", url.origin).toString(),
+        location: new URL(env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase() ? "/admin.html" : "/dashboard.html", url.origin).toString(),
         "cache-control": "no-store",
         "set-cookie": `zuri_session=${sessionToken}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`
       }
