@@ -72,10 +72,11 @@ export async function onRequestGet({ request, env }) {
     const googleId = typeof profile.sub === "string" ? profile.sub : "";
     if (profile.email_verified !== true || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !googleId || name.length < 2) return fail("unverified");
 
-    stage = "database";
     const db = getUsersDb(env);
+    stage = "database_google_id_lookup";
     let user = await db.prepare("SELECT id,name,email,google_id FROM users WHERE google_id=?").bind(googleId).first();
     if (!user) {
+      stage = "database_email_lookup";
       user = await db.prepare("SELECT id,name,email,google_id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
       if (user && user.google_id && user.google_id !== googleId) return fail("account_exists");
       if (!user && env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()) return fail("account_exists");
@@ -84,6 +85,7 @@ export async function onRequestGet({ request, env }) {
     const sessionToken = b64url(crypto.getRandomValues(new Uint8Array(32)));
     const sessionHash = await digest(sessionToken);
     if (user) {
+      stage = "database_link_existing_account";
       await db.batch([
         db.prepare("UPDATE users SET google_id=COALESCE(google_id,?) WHERE id=?").bind(googleId, user.id),
         db.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(sessionHash, user.id)
@@ -93,6 +95,7 @@ export async function onRequestGet({ request, env }) {
       const salt = b64url(crypto.getRandomValues(new Uint8Array(24)));
       const randomPassword = b64url(crypto.getRandomValues(new Uint8Array(48)));
       const hash = await passwordHash(randomPassword, salt);
+      stage = "database_create_account_and_session";
       await db.batch([
         db.prepare("INSERT INTO users (id,name,email,password_hash,password_salt,google_id) VALUES (?,?,?,?,?,?)").bind(id,name,email,hash,salt,googleId),
         db.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(sessionHash,id)
@@ -115,6 +118,6 @@ export async function onRequestGet({ request, env }) {
       name: error?.name || "Error",
       message: error?.message || String(error)
     });
-    return fail(stage === "database" ? "database_failed" : "oauth_processing_failed");
+    return fail(stage.startsWith("database_") ? stage + "_failed" : "oauth_processing_failed");
   }
 }
