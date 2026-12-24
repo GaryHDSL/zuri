@@ -1,8 +1,86 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zuri Admin Dashboard</title><style>
-:root{--navy:#061d34;--gold:#ffbd19}*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#142c43;font-family:Inter,Arial,sans-serif}header{background:var(--navy);color:#fff;padding:18px 4%;display:flex;align-items:center;justify-content:space-between}header a,header button{color:#fff;background:none;border:0;text-decoration:none;cursor:pointer;font-weight:700}.wrap{max-width:1250px;margin:36px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}.top h1{margin:0;font-size:32px}.muted{color:#667b90}.stats{display:flex;gap:12px;margin:22px 0}.stat{background:#fff;padding:18px 22px;border:1px solid #e0e7ee;border-radius:12px;min-width:140px}.stat b{display:block;font-size:25px}.tablewrap{overflow:auto;background:#fff;border:1px solid #e0e7ee;border-radius:14px}table{width:100%;border-collapse:collapse;min-width:900px}th,td{text-align:left;padding:14px;border-bottom:1px solid #e9eef3;font-size:13px;vertical-align:top}th{background:#f8fafc;color:#52687d}select,button.action{padding:8px 10px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550}button.action{cursor:pointer}.empty{padding:30px;text-align:center;color:#687c90}.error{color:#a12d2d;margin:18px 0}
-</style></head><body><header><strong>ZURI LOGISTICS · ADMIN</strong><nav aria-label="Website and admin navigation" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="/">Home</a><a href="/service.html">Services</a><a href="/mining.html">Mining</a><a href="/fleet.html">Fleet</a><a href="/repairs.html">Repairs &amp; ECU</a><a href="/sourcing.html">Sourcing</a><a href="/contact.html">Contact</a><a href="/admin.html" aria-current="page">Admin</a><button id="logout">Sign out</button></nav></header><main class="wrap"><div class="top"><div><h1>Enquiry dashboard</h1><p class="muted">Review and update customer, transport, mining and sourcing enquiries.</p></div><button class="action" id="refresh">Refresh enquiries</button></div><div class="stats"><div class="stat"><span class="muted">Total enquiries</span><b id="total">—</b></div><div class="stat"><span class="muted">New</span><b id="newCount">—</b></div><div class="stat"><span class="muted">In progress</span><b id="progressCount">—</b></div></div><p class="error" id="error" role="alert"></p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div></main><script>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Zuri Admin | Business & Enquiries</title>
+<style>
+:root{--navy:#061d34;--blue:#103d68;--gold:#ffbd19;--ink:#18334d;--muted:#687d91;--line:#e1e8ef;--paper:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{height:auto;min-height:68px;background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header strong{letter-spacing:.5px}header nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header a,header button{color:#fff;background:none;border:0;text-decoration:none;cursor:pointer;font-weight:700;padding:8px 10px;border-radius:7px}header a:hover,header button:hover{background:#ffffff18}
+.layout{max-width:1440px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px}
+.sidebar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;height:max-content;position:sticky;top:18px}
+.side-title{font-size:11px;letter-spacing:1.5px;font-weight:900;color:#8b9aaa;margin:6px 10px 12px;text-transform:uppercase}
+.side-link{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:3px 0;border-radius:8px;color:#23425f;text-decoration:none;font-size:14px;font-weight:700}
+.side-link:hover,.side-link.active{background:#fff5d9;color:#805a00}
+.side-sub{padding-left:12px;border-left:2px solid #e8edf2;margin:4px 0 12px 17px}
+.side-sub .side-link{font-weight:600;font-size:13px;padding:8px 10px}
+main{min-width:0}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:22px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}.top h1{margin:0;font-size:30px;color:var(--navy)}.muted{color:var(--muted);line-height:1.6}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}.section-head h2{margin:0;color:var(--navy);font-size:23px}
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.service-card{border:1px solid var(--line);border-radius:11px;padding:17px;display:flex;flex-direction:column;gap:8px;min-height:145px}
+.service-card h3{margin:0;color:var(--navy);font-size:16px}.service-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.55;flex:1}
+.service-card a{color:#805a00;font-weight:800;text-decoration:none;font-size:13px}.service-card a:hover{text-decoration:underline}
+.stats{display:flex;gap:12px;margin:22px 0;flex-wrap:wrap}.stat{background:#fff;padding:16px 20px;border:1px solid var(--line);border-radius:11px;min-width:135px}.stat b{display:block;font-size:25px;color:var(--navy);margin-top:4px}
+.action{padding:9px 13px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550;cursor:pointer;font-weight:700}
+.tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:13px;border-bottom:1px solid #e9eef3;font-size:13px;vertical-align:top}th{background:#f8fafc;color:#52687d}select{padding:8px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550}.empty{padding:30px;text-align:center;color:#687c90}.error{color:#a12d2d;margin:18px 0;min-height:20px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static}.side-sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.service-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){header{padding:14px}.layout{padding:0 12px;margin:14px auto}.panel{padding:17px}.service-grid,.side-sub{grid-template-columns:1fr}.top h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><strong>ZURI LOGISTICS · ADMIN</strong><nav aria-label="Admin navigation"><a href="/">Website</a><a href="/contact.html">Contact page</a><button id="logout">Sign out</button></nav></header>
+<div class="layout">
+<aside class="sidebar" aria-label="Business administration navigation">
+<div class="side-title">Workspace</div>
+<a class="side-link active" href="#business">▦ Business</a>
+<div class="side-sub">
+<a class="side-link" href="#all-services">All services</a>
+<a class="side-link" href="#transport">Transport & containers</a>
+<a class="side-link" href="#mining">Mining & industrial</a>
+<a class="side-link" href="#fleet">Fleet solutions</a>
+<a class="side-link" href="#repairs">Repairs & diagnostics</a>
+<a class="side-link" href="#sourcing">Sourcing & equipment</a>
+</div>
+<div class="side-title">Customer management</div>
+<a class="side-link" href="#enquiries">Enquiries</a>
+<a class="side-link" href="/contact.html">Website contact form ↗</a>
+</aside>
+<main>
+<section class="panel" id="business">
+<div class="top"><div><div class="side-title" style="margin-left:0">Business overview</div><h1>Business navigation</h1><p class="muted">Access every service currently presented on the Zuri website from one administrator workspace.</p></div></div>
+</section>
+<section class="panel" id="all-services">
+<div class="section-head"><div><h2>All business services</h2><p class="muted">Service directory linked to the corresponding public website pages.</p></div></div>
+<div class="service-grid">
+<article class="service-card" id="transport"><h3>Truck transportation</h3><p>Commercial road freight coordination, cargo movements, vehicle allocation and business deliveries.</p><a href="/service.html">Open transport services ↗</a></article>
+<article class="service-card"><h3>Container logistics</h3><p>Container transport coordination and logistics support for business cargo and supply chains.</p><a href="/service.html">Open logistics services ↗</a></article>
+<article class="service-card" id="mining"><h3>Mining & industrial logistics</h3><p>Mining and industrial cargo movements, equipment support and operational supply-chain coordination.</p><a href="/mining.html">Open mining services ↗</a></article>
+<article class="service-card"><h3>Cross-border logistics</h3><p>Cross-border transport enquiries, route coordination and documentation requirements.</p><a href="/mining.html">Open mining & logistics ↗</a></article>
+<article class="service-card" id="fleet"><h3>Fleet rental enquiries</h3><p>Truck and fleet rental coordination subject to vehicle availability, operating area and rental period.</p><a href="/fleet.html">Open fleet services ↗</a></article>
+<article class="service-card"><h3>Logistics control tower</h3><p>Central coordination and visibility for transport movements, fleet activity and logistics requirements.</p><a href="/service.html">Open services ↗</a></article>
+<article class="service-card" id="repairs"><h3>Truck repairs & maintenance</h3><p>Commercial vehicle maintenance, mechanical and electrical fault enquiries and repair coordination.</p><a href="/repairs.html">Open repair services ↗</a></article>
+<article class="service-card"><h3>ECU diagnostics & programming</h3><p>Vehicle electronic diagnostics, ECU testing, programming and fault investigation.</p><a href="/repairs.html">Open ECU services ↗</a></article>
+<article class="service-card" id="sourcing"><h3>Sourcing & procurement</h3><p>Supplier and product sourcing for parts, equipment and business procurement requirements.</p><a href="/sourcing.html">Open sourcing services ↗</a></article>
+<article class="service-card"><h3>Earthmoving equipment support</h3><p>Sourcing and coordination for excavators, loaders, bulldozers, graders and heavy machinery.</p><a href="/service.html">Open equipment services ↗</a></article>
+<article class="service-card"><h3>Agriculture & farm machinery</h3><p>Tractors, agricultural implements, farming machinery and operational equipment enquiries.</p><a href="/service.html">Open agriculture services ↗</a></article>
+<article class="service-card"><h3>Brick & block manufacturing equipment</h3><p>Brick-making and block-making machines, mixers, moulds and production equipment procurement.</p><a href="/service.html">Open manufacturing equipment ↗</a></article>
+<article class="service-card"><h3>Heavy equipment transport</h3><p>Machinery movement coordination using suitable heavy-duty transport solutions, subject to route and availability.</p><a href="/service.html">Open heavy transport ↗</a></article>
+</div>
+</section>
+<section class="panel" id="enquiries">
+<div class="top"><div><h2 style="margin:0;color:var(--navy)">Enquiry dashboard</h2><p class="muted">Review and update customer, transport, mining and sourcing enquiries.</p></div><button class="action" id="refresh">Refresh enquiries</button></div>
+<div class="stats"><div class="stat"><span class="muted">Total enquiries</span><b id="total">—</b></div><div class="stat"><span class="muted">New</span><b id="newCount">—</b></div><div class="stat"><span class="muted">In progress</span><b id="progressCount">—</b></div></div>
+<p class="error" id="error" role="alert"></p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
+</section>
+</main></div>
+<script>
 const rows=document.getElementById('rows'),error=document.getElementById('error');const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){error.textContent='';try{const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});const meData=await me.json().catch(()=>({}));if(!me.ok){const reasons={session_cookie_missing:'Your browser did not send the administrator sign-in cookie.',session_not_found_or_expired:'The administrator session was not found or has expired.',database_unavailable:'The account database is temporarily unavailable.'};error.textContent=reasons[meData.reason]||'Could not verify administrator access (HTTP '+me.status+'). This page will stay open; please retry or sign in again.';rows.innerHTML='<tr><td colspan="6" class="empty">Administrator session not verified.</td></tr>';return;}if(!meData.user?.is_admin){error.textContent='This Google account is not authorised for administration.';rows.innerHTML='<tr><td colspan="6" class="empty">Administrator access required.</td></tr>';return;}const r=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unable to load enquiries');const items=d.enquiries||[];document.getElementById('total').textContent=items.length;document.getElementById('newCount').textContent=items.filter(x=>x.status==='new').length;document.getElementById('progressCount').textContent=items.filter(x=>x.status==='in_progress').length;rows.innerHTML=items.length?items.map(x=>'<tr><td>'+esc(x.created_at)+'</td><td><b>'+esc(x.name)+'</b><br>'+esc(x.company)+'</td><td><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a><br>'+esc(x.phone)+'</td><td>'+esc(x.form_type)+'<br>'+esc(x.service)+'</td><td>'+esc(x.details)+'</td><td><select data-id="'+esc(x.id)+'"><option value="new" '+(x.status==='new'?'selected':'')+'>New</option><option value="in_progress" '+(x.status==='in_progress'?'selected':'')+'>In progress</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Completed</option><option value="archived" '+(x.status==='archived'?'selected':'')+'>Archived</option></select></td></tr>').join(''):'<tr><td colspan="6" class="empty">No enquiries have been received yet.</td></tr>';rows.querySelectorAll('select').forEach(s=>s.addEventListener('change',async()=>{const r=await fetch('/api/admin/enquiries',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.dataset.id,status:s.value})});if(!r.ok){error.textContent='Could not update enquiry status.';load();}}));}catch(e){error.textContent=e.message;}}
 document.getElementById('refresh').onclick=load;document.getElementById('logout').onclick=async()=>{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});if(r.ok)location.href='/account.html';else error.textContent='Unable to sign out. Please try again.';};load();
-</script></body></html>
+document.querySelectorAll('.side-link[href^="#"]').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+</script>
+<script src="/zuri-account.js" defer></script>
+</body></html>
