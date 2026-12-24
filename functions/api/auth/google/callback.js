@@ -1,0 +1,105 @@
+import { getUsersDb } from "../../_db.js";
+const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
+const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+async function digest(value) {
+  return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+}
+async function passwordHash(password, salt) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 210000 }, key, 256));
+}
+function redirect(request, error) {
+  const url = new URL("/account", request.url);
+  if (error) url.searchParams.set("google_error", error);
+  return new Response(null, { status: 302, headers: { location: url.toString(), "cache-control": "no-store" } });
+}
+function cookieValue(request, name) {
+  return (request.headers.get("Cookie") || "").split(";").map(v => v.trim()).find(v => v.startsWith(name + "="))?.slice(name.length + 1) || "";
+}
+export async function onRequestGet({ request, env }) {
+  const clearOAuth = "zuri_google_oauth=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/google; Max-Age=0";
+  const fail = code => {
+    const response = redirect(request, code);
+    response.headers.append("set-cookie", clearOAuth);
+    return response;
+  };
+  if (!getUsersDb(env)) return fail("unavailable");
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return fail("unavailable");
+
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  const returnedState = url.searchParams.get("state");
+  const saved = cookieValue(request, "zuri_google_oauth");
+  const [savedState, verifier] = saved.split(".");
+  if (url.searchParams.has("error")) return fail("denied");
+  if (!code || !returnedState || !savedState || !verifier || returnedState !== savedState) return fail("invalid_callback");
+
+  const redirectUri = new URL("/api/auth/google/callback", url.origin).toString();
+  try {
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded", "accept": "application/json" },
+      body: new URLSearchParams({
+        code,
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: redirectUri,
+        grant_type: "authorization_code",
+        code_verifier: verifier
+      })
+    });
+    if (!tokenResponse.ok) return fail("invalid_callback");
+    const tokenData = await tokenResponse.json();
+    if (!tokenData.access_token) return fail("invalid_callback");
+
+    const profileResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { authorization: "Bearer " + tokenData.access_token, accept: "application/json" }
+    });
+    if (!profileResponse.ok) return fail("invalid_callback");
+    const profile = await profileResponse.json();
+    const email = typeof profile.email === "string" ? profile.email.trim().toLowerCase() : "";
+    const name = typeof profile.name === "string" ? profile.name.trim().slice(0, 120) : "";
+    const googleId = typeof profile.sub === "string" ? profile.sub : "";
+    if (profile.email_verified !== true || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !googleId || name.length < 2) return fail("unverified");
+
+    const db = getUsersDb(env);
+    let user = await db.prepare("SELECT id,name,email,google_id FROM users WHERE google_id=?").bind(googleId).first();
+    if (!user) {
+      user = await db.prepare("SELECT id,name,email,google_id FROM users WHERE email=? COLLATE NOCASE").bind(email).first();
+      if (user && user.google_id && user.google_id !== googleId) return fail("account_exists");
+      if (!user && env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()) return fail("account_exists");
+    }
+
+    const sessionToken = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    const sessionHash = await digest(sessionToken);
+    if (user) {
+      await db.batch([
+        db.prepare("UPDATE users SET google_id=COALESCE(google_id,?) WHERE id=?").bind(googleId, user.id),
+        db.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(sessionHash, user.id)
+      ]);
+    } else {
+      const id = crypto.randomUUID();
+      const salt = b64url(crypto.getRandomValues(new Uint8Array(24)));
+      const randomPassword = b64url(crypto.getRandomValues(new Uint8Array(48)));
+      const hash = await passwordHash(randomPassword, salt);
+      await db.batch([
+        db.prepare("INSERT INTO users (id,name,email,password_hash,password_salt,google_id) VALUES (?,?,?,?,?,?)").bind(id,name,email,hash,salt,googleId),
+        db.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))").bind(sessionHash,id)
+      ]);
+    }
+
+    const response = new Response(null, {
+      status: 302,
+      headers: {
+        location: new URL("/dashboard.html", url.origin).toString(),
+        "cache-control": "no-store",
+        "set-cookie": `zuri_session=${sessionToken}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`
+      }
+    });
+    response.headers.append("set-cookie", clearOAuth);
+    return response;
+  } catch (error) {
+    console.error("Zuri Google sign-in failed", { name: error?.name || "Error", message: error?.message || String(error) });
+    return fail("invalid_callback");
+  }
+}
