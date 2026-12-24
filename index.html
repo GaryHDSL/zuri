@@ -238,7 +238,7 @@ h1{color:#fff!important}
  if(!login||!dashboard||!signout)return;
  fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}})
   .then(async response=>{if(!response.ok)return null;const data=await response.json();return data&&data.ok&&data.user?data:null;})
-  .then(data=>{if(!data)return;login.hidden=true;dashboard.hidden=false;signout.hidden=false;signout.title='Signed in as '+(data.user.name||data.user.email);})
+  .then(data=>{if(!data)return;login.hidden=true;dashboard.hidden=false;dashboard.href=data.user.is_admin?'/admin.html':'/dashboard.html';dashboard.innerHTML=data.user.is_admin?'<i class="fa fa-shield-halved" aria-hidden="true"></i> ADMIN DASHBOARD':'<i class="fa fa-gauge" aria-hidden="true"></i> DASHBOARD';signout.hidden=false;signout.title='Signed in as '+(data.user.name||data.user.email);})
   .catch(()=>{});
  signout.addEventListener('click',async()=>{
   signout.disabled=true;
