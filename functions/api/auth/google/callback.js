@@ -6,7 +6,7 @@ async function digest(value) {
 }
 async function passwordHash(password, salt) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 210000 }, key, 256));
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256));
 }
 function redirect(request, error) {
   const url = new URL("/account", request.url);
@@ -98,6 +98,7 @@ export async function onRequestGet({ request, env }) {
       const id = crypto.randomUUID();
       const salt = b64url(crypto.getRandomValues(new Uint8Array(24)));
       const randomPassword = b64url(crypto.getRandomValues(new Uint8Array(48)));
+      stage = "password_hash";
       const hash = await passwordHash(randomPassword, salt);
       stage = "database_create_account_and_session";
       await db.batch([
