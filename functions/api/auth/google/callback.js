@@ -77,20 +77,11 @@ export async function onRequestGet({ request, env }) {
     let user = await db.prepare("SELECT id,name,email,google_id FROM users WHERE google_id=?").bind(googleId).first();
     if (!user) {
       stage = "database_email_lookup";
-      // Match case-insensitively without relying on the column's collation.
-      // If an older SQLite/D1 runtime rejects LOWER(), retry the indexed NOCASE form.
-      try {
-        user = await db.prepare(
-          "SELECT id,name,email,google_id FROM users WHERE LOWER(email)=? LIMIT 1"
-        ).bind(email).first();
-      } catch (emailLookupError) {
-        console.warn("Zuri Google email lookup fallback", {
-          error: emailLookupError?.name || "Error"
-        });
-        user = await db.prepare(
-          "SELECT id,name,email,google_id FROM users WHERE email=? COLLATE NOCASE LIMIT 1"
-        ).bind(email).first();
-      }
+      // The users.email column is declared COLLATE NOCASE and has a unique index.
+      // Use the same direct indexed lookup as the password-login endpoint.
+      user = await db.prepare(
+        "SELECT id,name,email,google_id FROM users WHERE email = ? LIMIT 1"
+      ).bind(email).first();
       if (user && user.google_id && user.google_id !== googleId) return fail("account_exists");
       if (!user && env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()) return fail("account_exists");
     }
