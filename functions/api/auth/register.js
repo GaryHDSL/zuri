@@ -62,7 +62,7 @@ export async function onRequestPost({ request, env }) {
     const password = typeof body.password === "string" ? body.password : "";
 
     stage = "input_validation";
-    if (name.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+    if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
         password.length < 12 || password.length > 200) {
       return json({
         ok: false,
