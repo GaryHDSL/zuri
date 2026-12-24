@@ -31,10 +31,12 @@ export async function onRequestGet({ request, env }) {
   const returnedState = url.searchParams.get("state");
   const saved = cookieValue(request, "zuri_google_oauth");
   const [savedState, verifier] = saved.split(".");
-  if (url.searchParams.has("error")) return fail("denied");
-  if (!code || !returnedState || !savedState || !verifier || returnedState !== savedState) return fail("invalid_callback");
+  if (url.searchParams.has("error")) return fail("google_denied");
+  if (!code || !returnedState || !savedState || !verifier) return fail("callback_parameters_missing");
+  if (returnedState !== savedState) return fail("state_mismatch");
 
   const redirectUri = new URL("/api/auth/google/callback", url.origin).toString();
+  let stage = "token_exchange";
   try {
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -48,20 +50,29 @@ export async function onRequestGet({ request, env }) {
         code_verifier: verifier
       })
     });
-    if (!tokenResponse.ok) return fail("invalid_callback");
+    if (!tokenResponse.ok) {
+      const providerError = await tokenResponse.json().catch(() => ({}));
+      console.error("Zuri Google OAuth token exchange rejected", { status: tokenResponse.status, error: providerError.error || "unknown" });
+      return fail("token_exchange_failed");
+    }
     const tokenData = await tokenResponse.json();
-    if (!tokenData.access_token) return fail("invalid_callback");
+    if (!tokenData.access_token) return fail("token_missing");
 
+    stage = "google_profile";
     const profileResponse = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
       headers: { authorization: "Bearer " + tokenData.access_token, accept: "application/json" }
     });
-    if (!profileResponse.ok) return fail("invalid_callback");
+    if (!profileResponse.ok) {
+      console.error("Zuri Google profile request rejected", { status: profileResponse.status });
+      return fail("google_profile_failed");
+    }
     const profile = await profileResponse.json();
     const email = typeof profile.email === "string" ? profile.email.trim().toLowerCase() : "";
     const name = typeof profile.name === "string" ? profile.name.trim().slice(0, 120) : "";
     const googleId = typeof profile.sub === "string" ? profile.sub : "";
     if (profile.email_verified !== true || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !googleId || name.length < 2) return fail("unverified");
 
+    stage = "database";
     const db = getUsersDb(env);
     let user = await db.prepare("SELECT id,name,email,google_id FROM users WHERE google_id=?").bind(googleId).first();
     if (!user) {
@@ -99,7 +110,11 @@ export async function onRequestGet({ request, env }) {
     response.headers.append("set-cookie", clearOAuth);
     return response;
   } catch (error) {
-    console.error("Zuri Google sign-in failed", { name: error?.name || "Error", message: error?.message || String(error) });
-    return fail("invalid_callback");
+    console.error("Zuri Google sign-in failed", {
+      stage,
+      name: error?.name || "Error",
+      message: error?.message || String(error)
+    });
+    return fail(stage === "database" ? "database_failed" : "oauth_processing_failed");
   }
 }
