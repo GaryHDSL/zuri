@@ -3,7 +3,7 @@ import { getSession } from "./_auth.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const clean=(v,n=500)=>typeof v==="string"?v.trim().slice(0,n):"";
 const originOk=request=>{const origin=request.headers.get("Origin");return !origin||origin===new URL(request.url).origin;};
-const validDate=v=>!v||/^\\d{4}-\\d{2}-\\d{2}$/.test(v);
+const validDate=v=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v);
 export async function onRequestGet({request,env}){
  const session=await getSession(request,env);
  if(!session||session.user.account_type!=="transporter")return json({ok:false,error:"Please sign in with a transporter account."},401);
