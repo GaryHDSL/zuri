@@ -31,6 +31,8 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 @media(max-width:1050px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.layout{grid-template-columns:1fr;margin:12px auto}.menu-toggle{display:inline-flex}header{padding:12px 15px}.sidebar{display:none;position:static;height:auto;min-height:0}.sidebar.open{display:block}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-title{grid-column:1/-1}.panel{padding:18px}}
 @media(max-width:540px){.card-grid,.sidebar nav{grid-template-columns:1fr}.top h1{font-size:24px}header nav a{display:none}.stats{gap:8px}.stat{min-width:calc(50% - 8px)}}
+
+.sidebar-search{width:100%;margin:0 0 12px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;color:var(--ink);background:#fbfcfd}.sidebar-search:focus{outline:2px solid #ffbd1966;border-color:#d99a08}.side-link[hidden],.side-title[hidden]{display:none!important}.session-recovery{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;padding:13px 15px;border:1px solid #f0c7a4;border-radius:10px;background:#fff8f1;color:#79401f}.session-recovery a{display:inline-flex;padding:9px 13px;border-radius:7px;background:var(--navy);color:#fff;text-decoration:none;font-weight:800;white-space:nowrap}.side-link:focus-visible,header button:focus-visible,header a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -40,7 +42,8 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 </header>
 <div class="layout">
 <aside class="sidebar" id="adminSidebar" aria-label="Administrator navigation">
- <nav>
+ <nav aria-label="Admin sections">
+  <label class="side-title" for="adminNavSearch">Find a section</label><input id="adminNavSearch" class="sidebar-search" type="search" placeholder="Search admin navigation…" autocomplete="off">
   <div class="side-title">Workspace</div>
   <a class="side-link active" href="#overview"><span class="side-icon">▦</span>Overview</a>
   <div class="side-title">Business operations</div>
@@ -112,7 +115,7 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 </section>
 <section class="panel" id="enquiries">
  <div class="top"><div><div class="eyebrow">Customer management</div><h2 style="margin:0;color:var(--navy)">Customer enquiries</h2><p class="muted">Review and update customer, transport, mining and sourcing enquiries.</p></div><button class="action" id="refresh">Refresh enquiries</button></div>
- <p class="error" id="error" role="alert"></p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
+ <p class="error" id="error" role="alert"></p><div id="sessionRecovery" class="session-recovery" role="status" hidden><span>Your administrator session is missing or expired. Sign in again to unlock the admin workspace.</span><a href="/account.html">Go to sign in</a></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
 </section>
 <section class="panel" id="transporters"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Transporter accounts</h2><p class="muted">Transporter-facing account and document access.</p></div></div><div class="card-grid"><article class="module-card"><h3>Transporter portal</h3><p>Open the transporter account area. Approval and account administration actions are not exposed in this navigation yet.</p><a href="/trans.html">Open transporter portal ↗</a></article><article class="module-card"><h3>Transporter documents</h3><p>Review the document submission area.</p><a href="/transporter-documents.html">Open documents ↗</a></article></div></section>
 <section class="panel" id="clients"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Client accounts</h2></div></div><div class="card-grid"><article class="module-card"><h3>Client account access</h3><p>Open the account sign-in and registration page.</p><a href="/account.html">Open account page ↗</a></article></div></section>
@@ -135,11 +138,19 @@ const rows=document.getElementById('rows'),error=document.getElementById('error'
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){
  error.textContent='';
+ document.getElementById('sessionRecovery').hidden=true;
  try{
   const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
   const meData=await me.json().catch(()=>({}));
-  if(!me.ok){const reasons={session_cookie_missing:'Your browser did not send the administrator sign-in cookie.',session_not_found_or_expired:'The administrator session was not found or has expired.',database_unavailable:'The account database is temporarily unavailable.'};error.textContent=reasons[meData.reason]||'Could not verify administrator access (HTTP '+me.status+'). Please sign in again.';rows.innerHTML='<tr><td colspan="6" class="empty">Administrator session not verified.</td></tr>';return;}
-  if(!meData.user?.is_admin){error.textContent='This account is not authorised for administration.';rows.innerHTML='<tr><td colspan="6" class="empty">Administrator access required.</td></tr>';return;}
+  if(!me.ok){
+   const reasons={session_cookie_missing:'No administrator sign-in cookie was received by the server.',session_not_found_or_expired:'The administrator session was not found or has expired.',database_unavailable:'The account database is temporarily unavailable.'};
+   error.textContent=reasons[meData.reason]||'Could not verify administrator access (HTTP '+me.status+').';
+   document.getElementById('sessionRecovery').hidden=false;
+   rows.innerHTML='<tr><td colspan="6" class="empty">Sign in again to load protected administration data.</td></tr>';
+   document.getElementById('total').textContent='—';document.getElementById('newCount').textContent='—';document.getElementById('progressCount').textContent='—';
+   return;
+  }
+  if(!meData.user?.is_admin){error.textContent='This account is signed in but is not authorised for administration.';rows.innerHTML='<tr><td colspan="6" class="empty">Administrator access required. Sign out and use the configured administrator account.</td></tr>';return;}
   const r=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}}),d=await r.json();
   if(!r.ok)throw new Error(d.error||'Unable to load enquiries');
   const items=d.enquiries||[];
@@ -155,6 +166,11 @@ document.getElementById('logout').addEventListener('click',async()=>{const r=awa
 document.getElementById('menuToggle').addEventListener('click',()=>{const sidebar=document.getElementById('adminSidebar'),open=sidebar.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(open));});
 document.querySelectorAll('.side-link').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));a.classList.add('active');if(window.matchMedia('(max-width:800px)').matches)document.getElementById('adminSidebar').classList.remove('open');}));
 load();
+
+const navSearch=document.getElementById('adminNavSearch');
+navSearch.addEventListener('input',()=>{const q=navSearch.value.trim().toLowerCase();document.querySelectorAll('#adminSidebar .side-link').forEach(link=>{link.hidden=!!q&&!link.textContent.toLowerCase().includes(q);});document.querySelectorAll('#adminSidebar .side-title').forEach(title=>{if(title.htmlFor==='adminNavSearch')return;let node=title.nextElementSibling,visible=false;while(node&&!node.classList.contains('side-title')){if(node.classList.contains('side-link')&&!node.hidden)visible=true;node=node.nextElementSibling;}title.hidden=!!q&&!visible;});});
+const sections=[...document.querySelectorAll('main .panel[id]')];
+if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio).slice(0,1).forEach(entry=>{document.querySelectorAll('.side-link').forEach(link=>{const active=link.getAttribute('href')==='#'+entry.target.id;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});});},{rootMargin:'-18% 0px -68% 0px',threshold:[0,.2,.5]});sections.forEach(section=>observer.observe(section));}
 </script>
 <script src="/zuri-account.js" defer></script>
 </body></html>
