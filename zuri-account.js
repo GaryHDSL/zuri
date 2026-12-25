@@ -60,14 +60,14 @@
       }
       document.documentElement.dataset.zuriView = 'authenticated';
       if (window.location.pathname === '/account.html' && !new URLSearchParams(window.location.search).has('google_error')) {
-        window.location.replace(user.is_admin ? '/admin.html' : '/dashboard.html');
+        window.location.replace(user.is_admin ? '/admin.html' : (user.dashboard_url || (user.account_type === 'transporter' ? '/public/transporter-documents.html' : '/dashboard.html')));
         return;
       }
       signin.hidden = true;
       dashboard.hidden = false;
       signout.hidden = false;
-      dashboard.href = user.is_admin ? '/admin.html' : '/dashboard.html';
-      dashboard.textContent = user.is_admin ? 'Admin Dashboard' : 'Dashboard';
+      dashboard.href = user.is_admin ? '/admin.html' : (user.dashboard_url || (user.account_type === 'transporter' ? '/public/transporter-documents.html' : '/dashboard.html'));
+      dashboard.textContent = user.is_admin ? 'Admin Dashboard' : (user.account_type === 'transporter' ? 'Transporter Portal' : 'Client Dashboard');
       name.hidden = false;
       name.textContent = user.name || user.email || 'Signed in';
       name.title = user.email || '';
