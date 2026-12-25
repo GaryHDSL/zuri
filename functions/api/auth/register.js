@@ -118,6 +118,9 @@ export async function onRequestPost({ request, env }) {
         id,
         name,
         email,
+        account_type: accountType,
+        status: accountStatus,
+        dashboard_url: accountType === "transporter" ? "/transporter-documents.html" : "/marketplace.html",
         is_admin: !!env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()
       }
     }, 201);
