@@ -23,6 +23,16 @@ CREATE TABLE IF NOT EXISTS vehicle_locations (
   recorded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_vehicle_locations_latest ON vehicle_locations(truck_id, recorded_at DESC);
+CREATE TABLE IF NOT EXISTS tracking_devices (
+  id TEXT PRIMARY KEY,
+  truck_id TEXT NOT NULL REFERENCES trucks(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL DEFAULT 'traccar' CHECK (provider IN ('traccar')),
+  device_identifier TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(provider, device_identifier)
+);
+CREATE INDEX IF NOT EXISTS idx_tracking_devices_truck ON tracking_devices(truck_id, enabled);
 CREATE TABLE IF NOT EXISTS shipment_tracking_events (
   id TEXT PRIMARY KEY,
   load_id TEXT NOT NULL REFERENCES loads(id) ON DELETE CASCADE,
