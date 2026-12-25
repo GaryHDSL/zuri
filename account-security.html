@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Zuri Account Security</title>
+<style>
+:root{--navy:#061d34;--gold:#ffbd19;--ink:#18334d;--muted:#687d91;--line:#e1e8ef}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:var(--ink);font-family:Inter,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:#fff;text-decoration:none;font-weight:700}.wrap{max-width:620px;margin:50px auto;padding:0 18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 14px 40px #061d3412}
+h1{margin:0 0 10px;color:var(--navy)}p{line-height:1.6;color:var(--muted)}
+label{display:block;font-weight:700;font-size:13px;margin:18px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ccd8e3;border-radius:8px;font:inherit}
+button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:8px;background:var(--gold);color:var(--navy);font-weight:800;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.message{min-height:24px;font-size:14px}.success{color:#167044}.error{color:#a12d2d}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.links a{color:#164e78;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<header><a href="/">ZURI LOGISTICS GROUP</a><a id="backLink" href="/admin.html">Back to dashboard</a></header>
+<main class="wrap"><section class="panel">
+<div style="font-size:11px;letter-spacing:1.5px;font-weight:900;color:#8b9aaa">ACCOUNT SECURITY</div>
+<h1>Set a new password</h1>
+<p id="signedIn">Checking your secure sign-in…</p>
+<form id="passwordForm" hidden>
+<label for="password">New password</label>
+<input id="password" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+<label for="confirmation">Confirm new password</label>
+<input id="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="200" required>
+<p>Password must contain at least 12 characters. Do not reuse a password from another website.</p>
+<button id="submit" type="submit">Update password</button>
+</form>
+<p id="message" class="message" role="status"></p>
+<div class="links"><a href="/account.html">Sign-in page</a><a href="/">Return to website</a></div>
+</section></main>
+<script>
+const signedIn=document.getElementById('signedIn');
+const form=document.getElementById('passwordForm');
+const message=document.getElementById('message');
+const submit=document.getElementById('submit');
+let isAdmin=false;
+fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}})
+.then(async r=>({ok:r.ok,data:await r.json().catch(()=>({}))}))
+.then(({ok,data})=>{
+ if(!ok||!data.ok||!data.user){signedIn.textContent='You must sign in first. Return to the sign-in page and choose “Sign in with Google” using the administrator Google account.';return;}
+ isAdmin=!!data.user.is_admin;
+ signedIn.textContent='Signed in as '+(data.user.email||'your Zuri account')+'. Set a new password below.';
+ document.getElementById('backLink').href=isAdmin?'/admin.html':'/dashboard.html';
+ form.hidden=false;
+})
+.catch(()=>{signedIn.textContent='Could not verify your session. Please sign in again.';});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();message.className='message';message.textContent='';
+ const password=document.getElementById('password').value;
+ const confirmation=document.getElementById('confirmation').value;
+ if(password.length<12){message.className='message error';message.textContent='Choose at least 12 characters.';return;}
+ if(password!==confirmation){message.className='message error';message.textContent='The passwords do not match.';return;}
+ submit.disabled=true;submit.textContent='Updating…';
+ try{
+  const r=await fetch('/api/auth/change-password',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({password,confirmation})});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok||!data.ok)throw new Error(data.error||'Password could not be updated.');
+  form.reset();message.className='message success';message.textContent=data.message;
+ }catch(error){message.className='message error';message.textContent=error.message;}
+ finally{submit.disabled=false;submit.textContent='Update password';}
+});
+</script>
+<script src="/zuri-account.js" defer></script>
+</body>
+</html>
