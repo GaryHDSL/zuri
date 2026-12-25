@@ -57,6 +57,7 @@ export async function onRequestPatch({ request, env }) {
   }
   if (action !== "send") return json({ ok: false, error: "Unsupported action." }, 400);
   if (!partner.contact_permission || partner.status === "opted_out") return json({ ok: false, error: "This contact has not authorised outreach or has opted out." }, 403);
+  if (partner.status !== "approved") return json({ ok: false, error: "Approve this partner record before sending an invitation." }, 409);
   if (partner.source_type === "external" && (!partner.source_url || !partner.permission_basis)) return json({ ok: false, error: "External contact source and permission basis must be recorded." }, 403);
   const recent = await db.prepare("SELECT sent_at FROM partner_outreach WHERE partner_id=? ORDER BY datetime(sent_at) DESC LIMIT 1").bind(id).first();
   if (recent && Date.now() - Date.parse(recent.sent_at + "Z") < 14 * 86400000) return json({ ok: false, error: "A request was sent recently. Wait 14 days before another invitation." }, 429);
