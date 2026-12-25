@@ -10,7 +10,12 @@ const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(d
 });
 const clean = (v, n) => typeof v === "string" ? v.trim().slice(0, n) : "";
 const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
-const cookie = (token, maxAge) => `zuri_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+const cookie = (token, maxAge, request) => {
+  const host = new URL(request.url).hostname;
+  const domain = host === "zurilogisticsgroup.co.za" || host.endsWith(".zurilogisticsgroup.co.za")
+    ? "; Domain=.zurilogisticsgroup.co.za" : "";
+  return `zuri_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}${domain}`;
+};
 
 async function digest(token) {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
@@ -105,7 +110,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     stage = "response";
-    return json({
+    const response = json({
       ok: true,
       user: {
         id,
@@ -113,7 +118,10 @@ export async function onRequestPost({ request, env }) {
         email,
         is_admin: !!env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase()
       }
-    }, 201, { "set-cookie": cookie(token, 604800) });
+    }, 201);
+    response.headers.append("set-cookie", "zuri_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");
+    response.headers.append("set-cookie", cookie(token, 604800, request));
+    return response;
   } catch (error) {
     console.error("Zuri account registration failed", {
       requestId,
