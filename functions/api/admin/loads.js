@@ -31,10 +31,18 @@ export async function onRequestPatch({request,env}){
    }
    if(booking.status!=="pending")return json({ok:false,error:"Only pending transporter requests can be assigned."},409);
    if(!truckId)return json({ok:false,error:"Choose a truck before accepting this request."},422);
+   const loadRow=await db.prepare("SELECT data_json FROM loads WHERE id=?").bind(booking.load_id).first();
+   if(!loadRow)return json({ok:false,error:"The client load no longer exists."},404);
+   let loadDetails={};try{loadDetails=JSON.parse(loadRow.data_json||"{}")}catch{}
+   if(loadDetails.review_status!=="approved")return json({ok:false,error:"This load must be approved before assigning a transporter."},409);
+   const existing=await db.prepare("SELECT id FROM bookings WHERE load_id=? AND status='accepted' AND id<>? LIMIT 1").bind(booking.load_id,bookingId).first();
+   if(existing)return json({ok:false,error:"Another transporter is already assigned to this load."},409);
    const truck=await db.prepare("SELECT id,registration_number,data_json FROM trucks WHERE id=?").bind(truckId).first();
    if(!truck)return json({ok:false,error:"Truck not found."},404);
    let truckDetails={};try{truckDetails=JSON.parse(truck.data_json||"{}")}catch{}
-   if(!details.transporter_user_id||truckDetails.transporter_user_id!==details.transporter_user_id)return json({ok:false,error:"Choose a truck registered to this transporter."},403);
+   if(!details.transporter_user_id||truckDetails.transporter_user_id!==details.transporter_user_id||truckDetails.review_status!=="approved")return json({ok:false,error:"Choose an approved truck registered to this transporter."},403);
+   const occupied=await db.prepare("SELECT b.id FROM bookings b JOIN loads l ON l.id=b.load_id WHERE b.truck_id=? AND b.status='accepted' AND l.status NOT IN ('delivered','rejected') LIMIT 1").bind(truckId).first();
+   if(occupied)return json({ok:false,error:"This truck is already assigned to another active load."},409);
    await db.prepare("UPDATE bookings SET status='accepted',truck_id=?,booked_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(truckId,bookingId).run();
    await db.prepare("UPDATE loads SET status='assigned',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(booking.load_id).run();
    await db.prepare("INSERT INTO shipment_tracking_events (id,load_id,actor_user_id,event_type,note) VALUES (?,?,?,'truck_assigned',?)").bind(crypto.randomUUID(),booking.load_id,"admin","Vehicle assigned: "+(truck.registration_number||truckId)).run();
