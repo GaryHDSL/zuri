@@ -54,7 +54,7 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid registration details." }, 400); }
 
-  const registration = clean(body.registration, 40).toUpperCase().replace(/\\s+/g, "");
+  const registration = clean(body.registration, 40).toUpperCase().replace(/\s+/g, "");
   const truckType = clean(body.truck_type, 100);
   const company = clean(body.company, 180);
   const contact = clean(body.contact, 160);
@@ -67,9 +67,14 @@ export async function onRequestPost({ request, env }) {
   const licenceClass = clean(body.licence_class, 40);
   const origin = clean(body.origin, 120);
   const destination = clean(body.destination, 160);
-  if (!registration || !truckType || !company || !contact || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+  const licenceExpiry = clean(body.licence_expiry, 10);
+  const prdpExpiry = clean(body.prdp_expiry, 10);
+  const medicalExpiry = clean(body.medical_expiry, 10);
+  const dateValid = value => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+  const today = new Date().toISOString().slice(0, 10);
+  if (!registration || !truckType || !company || !contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !phone || !Number.isFinite(capacity) || capacity <= 0 || capacity > 200 ||
-      !driverName || !driverPhone || !licenceNumber || !licenceClass || !origin || !destination || body.declaration !== true) {
+      !driverName || !driverPhone || !licenceNumber || !licenceClass || !origin || !destination || body.prdp !== true || !licenceExpiry || licenceExpiry < today || !prdpExpiry || prdpExpiry < today || !dateValid(licenceExpiry) || !dateValid(prdpExpiry) || !dateValid(medicalExpiry) || body.declaration !== true) {
     return json({ ok: false, error: "Complete all required transporter, truck, driver, route and declaration fields." }, 422);
   }
 
@@ -85,6 +90,15 @@ export async function onRequestPost({ request, env }) {
     available_from: clean(body.available_from, 20),
     driver_name: driverName, driver_phone: driverPhone, licence_number: licenceNumber,
     licence_class: licenceClass, passport_number: clean(body.passport_number, 80),
+    passport_expiry: clean(body.passport_expiry, 10), licence_expiry: licenceExpiry,
+    prdp_expiry: prdpExpiry, medical_expiry: medicalExpiry,
+    hazchem_expiry: clean(body.hazchem_expiry, 10),
+    vehicle_licence_expiry: clean(body.vehicle_licence_expiry, 10),
+    roadworthy_expiry: clean(body.roadworthy_expiry, 10),
+    vehicle_permit_expiry: clean(body.vehicle_permit_expiry, 10),
+    vehicle_insurance_expiry: clean(body.vehicle_insurance_expiry, 10),
+    git_expiry: clean(body.git_expiry, 10), tracker_expiry: clean(body.tracker_expiry, 10),
+    operator_permit_expiry: clean(body.operator_permit_expiry, 10),
     cross_border_experience: clean(body.cross_border_experience, 180),
     origin, destination, countries: clean(body.countries, 300),
     compliance: {
