@@ -5,7 +5,7 @@ const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart
 async function digest(token) {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
 }
-async function passwordHash(password, salt, iterations = 210000) {
+async function passwordHash(password, salt, iterations = 100000) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({
     name: "PBKDF2",
@@ -61,16 +61,8 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: false, error: "Email or password is incorrect." }, 401);
     }
 
-    // Upgrade 100k hashes to the preferred 210k format after a successful
-    // verification. This never changes the user's password.
-    if (verifiedIterations !== 210000) {
-      const upgradedSalt = hex(crypto.getRandomValues(new Uint8Array(16)));
-      const upgradedHash = await passwordHash(password, upgradedSalt, 210000);
-      await getUsersDb(env)
-        .prepare("UPDATE users SET password_hash=?, password_salt=? WHERE id=?")
-        .bind(upgradedHash, upgradedSalt, user.id)
-        .run();
-    }
+    // Keep the verified hash format; registration uses the same 100,000-iteration setting.
+    // Legacy 210,000-iteration hashes remain supported by the verification fallback.
 
     const token = hex(crypto.getRandomValues(new Uint8Array(32)));
     const tokenHash = await digest(token);
