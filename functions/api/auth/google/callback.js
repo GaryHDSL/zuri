@@ -20,6 +20,7 @@ export async function onRequestGet({ request, env }) {
   const clearOAuth = "zuri_google_oauth=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/google; Max-Age=0";
   const fail = code => {
     const response = redirect(request, code);
+    response.headers.append("set-cookie", "zuri_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");
     response.headers.append("set-cookie", clearOAuth);
     return response;
   };
