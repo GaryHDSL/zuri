@@ -14,6 +14,22 @@
 .finance-card .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
 .finance-card .form-grid .full{grid-column:1/-1}
 @media(max-width:600px){.finance-card .form-grid{grid-template-columns:1fr}.finance-card .form-grid .full{grid-column:auto}}
+
+/* Zuri transporter dashboard refresh */
+:root{--navy:#071f36;--blue:#14507b;--gold:#f5b923;--ink:#17324b;--muted:#6b7f91;--line:#e4ebf1;--canvas:#f4f7fa}
+body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{position:sticky;top:0;z-index:50;min-height:72px;padding:12px clamp(18px,4vw,64px);box-shadow:0 5px 24px #061d3418}
+header .brand img{border-radius:10px}header button{border-radius:9px;background:#f5b923;color:#071f36}
+main{max-width:1240px;margin:30px auto;padding:0 clamp(16px,3vw,34px)}
+main>h1{font-size:clamp(28px,3.5vw,38px);letter-spacing:-1px;color:#071f36;margin:0 0 8px}
+.finance-menu{position:sticky;top:72px;z-index:30;gap:8px;padding:10px;border-radius:13px;border-color:var(--line);box-shadow:0 8px 24px #071f360b}
+.finance-menu a{border-radius:9px;padding:11px 14px;background:#0b2d4a}.finance-menu a.primary{background:#f5b923;color:#071f36}.finance-menu a:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.card{border:1px solid var(--line);border-radius:16px;padding:24px;margin:16px 0;box-shadow:0 7px 22px #071f3608}.card h2{color:#071f36;letter-spacing:-.3px}.card p{color:var(--muted);line-height:1.65}
+.card>div[ id],#available-load-list article{border-radius:12px!important}
+button{border-radius:9px;transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-1px);box-shadow:0 6px 14px #071f3615}
+#my-trucks article,#available-load-list article{background:#fbfcfe!important;border-color:var(--line)!important}
+#zuri-session-tools{top:16px;right:20px;background:#0b2a46ef;backdrop-filter:blur(12px)}
+@media(max-width:700px){main{margin:22px auto}.finance-menu{position:static}.finance-menu a{flex:1 1 145px;justify-content:center}.card{padding:18px}#zuri-session-tools{top:8px;right:8px}}
 </style></head>
 <body><header><a class="brand" href="/" aria-label="Zuri Logistics Group home"><img src="/img/logo.png" alt="Zuri Logistics Group logo"><span>ZURI LOGISTICS GROUP · TRANSPORTER DOCUMENTS</span></a><button id="logout" type="button">Sign out</button></header>
 <main><h1>Quotations and invoices</h1><p id="welcome">Checking your transporter account…</p><p id="status" role="status"></p><nav class="finance-menu" aria-label="Transporter dashboard menu"><a class="primary" href="/public/transporter-quotation.html">＋ Create quotation</a><a href="/public/transporter-invoice.html">＋ Create invoice</a><a href="#my-finance-records">▤ My quotations & invoices</a><a class="primary" href="/truck-registration.html">＋ Register a truck</a><a href="#my-trucks">▤ My trucks</a><a href="#available-loads">▤ Available loads</a></nav><section class="sadc-notice" aria-labelledby="customs-help-title"><div><h2 id="customs-help-title">Need customs clearance assistance?</h2><p>Zuri can assist with customs documentation and coordinate clearance support for your cross-border loads. Contact our team for an initial response within 30 minutes during operating hours. Actual customs processing and release times depend on the relevant authorities, border conditions and complete documentation.</p></div><a href="/contact.html?service=Customs%20clearance">Request customs support</a></section>
