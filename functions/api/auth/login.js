@@ -40,7 +40,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     const user = await getUsersDb(env)
-      .prepare("SELECT id,name,email,password_hash,password_salt FROM users WHERE email = ? COLLATE NOCASE")
+      .prepare("SELECT id,name,email,password_hash,password_salt,account_type,status FROM users WHERE email = ? COLLATE NOCASE")
       .bind(email)
       .first();
 
