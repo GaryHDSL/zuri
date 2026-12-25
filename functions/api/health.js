@@ -7,7 +7,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 const modules = [
   ["users", getUsersDb, ["users", "sessions", "password_reset_tokens"]],
-  ["logistics", getLogisticsDb, ["enquiries", "companies", "trucks", "drivers", "loads", "bookings", "quotations"]],
+  ["logistics", getLogisticsDb, ["enquiries", "companies", "trucks", "drivers", "loads", "bookings", "quotations", "partner_prospects", "partner_outreach"]],
   ["finance", getFinanceDb, ["invoices", "payments"]],
   ["documents", getDocumentsDb, ["documents"]],
   ["notifications", getNotificationsDb, ["messages", "notifications"]]
