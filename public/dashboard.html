@@ -71,5 +71,5 @@ document.getElementById('logoutButton').addEventListener('click',async()=>{const
  window.ZuriDashboardCharts={chart,countBy};
 })();
 </script><script>
-(async function(){try{const r=await fetch('/api/trucks',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error();const trucks=d.trucks||[],groups=window.ZuriDashboardCharts.countBy(trucks,'availability','Availability to be confirmed');window.ZuriDashboardCharts.chart('clientTruckChart','doughnut',groups.labels,groups.values,'Trucks');}catch(e){const el=document.getElementById('clientTruckChart');if(el)el.parentElement.innerHTML='<p>Truck availability data is temporarily unavailable.</p>';}})();
+window.addEventListener('load',async function(){try{const r=await fetch('/api/trucks',{credentials:'same-origin',cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error();const trucks=d.trucks||[],groups=window.ZuriDashboardCharts.countBy(trucks,'availability','Availability to be confirmed');window.ZuriDashboardCharts.chart('clientTruckChart','doughnut',groups.labels,groups.values,'Trucks');}catch(e){const el=document.getElementById('clientTruckChart');if(el)el.parentElement.innerHTML='<p>Truck availability data is temporarily unavailable.</p>';}});
 </script></body></html>
