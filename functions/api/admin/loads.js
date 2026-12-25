@@ -7,7 +7,9 @@ export async function onRequestGet({request,env}){
  try{
   const r=await db.prepare("SELECT id,reference,origin,destination,cargo_description,status,pickup_at,delivery_at,data_json,created_at FROM loads ORDER BY datetime(created_at) DESC LIMIT 300").all();
   const loads=(r.results||[]).map(row=>{let d={};try{d=JSON.parse(row.data_json||"{}")}catch{};return{id:row.id,reference:row.reference,origin:row.origin,destination:row.destination,cargo_description:row.cargo_description,status:row.status,pickup_at:row.pickup_at,delivery_at:row.delivery_at,created_at:row.created_at,client_name:d.client_name||"",client_email:d.client_email||"",client_phone:d.client_phone||"",client_company:d.client_company||"",cargo_type:d.cargo_type||"",quantity:d.quantity||"",weight_tonnes:d.weight_tonnes||null,truck_type:d.truck_type||"",loading_requirements:d.loading_requirements||"",special_requirements:d.special_requirements||"",countries:d.countries||"",review_status:d.review_status||"pending_review",public_listing:d.public_listing===true});});
-  return json({ok:true,loads});
+  const requestRows=await db.prepare("SELECT b.id,b.load_id,b.status,b.data_json,b.created_at,l.reference,l.origin,l.destination FROM bookings b LEFT JOIN loads l ON l.id=b.load_id WHERE json_extract(b.data_json,'$.transporter_user_id') IS NOT NULL ORDER BY datetime(b.created_at) DESC LIMIT 300").all();
+  const load_requests=(requestRows.results||[]).map(row=>{let d={};try{d=JSON.parse(row.data_json||"{}")}catch{};return{id:row.id,load_id:row.load_id,load_reference:row.reference||d.load_reference||"",origin:row.origin||"",destination:row.destination||"",status:row.status,created_at:row.created_at,transporter_name:d.transporter_name||"",transporter_email:d.transporter_email||"",request_note:d.request_note||""};});
+  return json({ok:true,loads,load_requests});
  }catch{return json({ok:false,error:"Unable to load client load submissions."},500);}
 }
 export async function onRequestPatch({request,env}){
