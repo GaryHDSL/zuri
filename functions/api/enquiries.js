@@ -64,7 +64,53 @@ export async function onRequestPost({ request, env }) {
       details, JSON.stringify(payload), sourcePage
     ).run();
 
-    return json({ ok: true, message: "Your enquiry has been saved securely." }, 201);
+    // Deliver contact enquiries server-side so the visitor does not need to open WhatsApp.
+    // Formspree owns the recipient routing for this form ID; keep delivery status explicit.
+    let emailSent = false;
+    let emailError = "";
+    if (formType === "contact") {
+      try {
+        const mailResponse = await fetch("https://formspree.io/f/xwpngplg", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "accept": "application/json"
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            phone,
+            company,
+            service,
+            details,
+            _replyto: email,
+            _subject: `New Zuri website contact enquiry: ${service || "General enquiry"}`,
+            message: [
+              `Name: ${name}`,
+              `Company: ${company || "Not supplied"}`,
+              `Email: ${email}`,
+              `Phone: ${phone || "Not supplied"}`,
+              `Service: ${service || "Not supplied"}`,
+              "",
+              details || "No additional details supplied."
+            ].join("\\n")
+          })
+        });
+        emailSent = mailResponse.ok;
+        if (!emailSent) emailError = `Email provider returned HTTP ${mailResponse.status}.`;
+      } catch {
+        emailError = "Email provider could not be reached.";
+      }
+    }
+
+    return json({
+      ok: true,
+      emailSent,
+      message: emailSent
+        ? "Your enquiry has been saved and the email notification was accepted."
+        : "Your enquiry has been saved, but email delivery was not confirmed.",
+      ...(emailError ? { emailError } : {})
+    }, 201);
   } catch {
     return json({ ok: false, error: "We could not save your enquiry. Please try again." }, 500);
   }
