@@ -210,6 +210,6 @@ const navSearch=document.getElementById('adminNavSearch');
 navSearch.addEventListener('input',()=>{const q=navSearch.value.trim().toLowerCase();document.querySelectorAll('#adminSidebar .side-link').forEach(link=>{link.hidden=!!q&&!link.textContent.toLowerCase().includes(q);});document.querySelectorAll('#adminSidebar .side-title').forEach(title=>{if(title.htmlFor==='adminNavSearch')return;let node=title.nextElementSibling,visible=false;while(node&&!node.classList.contains('side-title')){if(node.classList.contains('side-link')&&!node.hidden)visible=true;node=node.nextElementSibling;}title.hidden=!!q&&!visible;});});
 const sections=[...document.querySelectorAll('main .panel[id]')];
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio).slice(0,1).forEach(entry=>{document.querySelectorAll('.side-link').forEach(link=>{const active=link.getAttribute('href')==='#'+entry.target.id;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});});},{rootMargin:'-18% 0px -68% 0px',threshold:[0,.2,.5]});sections.forEach(section=>observer.observe(section));}
-</script>>
+</script>
 <script src="/zuri-account.js" defer></script>
 </body></html>
