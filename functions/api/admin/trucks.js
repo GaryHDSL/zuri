@@ -21,7 +21,7 @@ export async function onRequestPatch({request,env}){
   if(action==="pause"){d.review_status="approved";d.public_listing=false}
   if(action==="publish"){if(d.review_status!=="approved")return json({ok:false,error:"Approve this truck before publishing."},409);d.public_listing=true}
   if(action==="unpublish")d.public_listing=false;
-  const status=action==="pause"?"inactive":action==="approve"||action==="publish"?"available":row.status;
+  const unavailable=/currently loaded|unavailable/i.test(d.availability||"");const status=action==="pause"||unavailable?"inactive":action==="approve"||action==="publish"?"available":row.status;
   await db.prepare("UPDATE trucks SET status=?,data_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status,JSON.stringify(d),id).run();
   return json({ok:true,review_status:d.review_status,public_listing:Boolean(d.public_listing),status});
  }catch(e){return json({ok:false,error:"Could not update truck review status."},500)}
