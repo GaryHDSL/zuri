@@ -19,6 +19,13 @@ export async function onRequestGet({request,env}){
   }else if(session.user.account_type==="transporter"){
    const result=await db.prepare("SELECT id,registration_number,truck_type,status,data_json FROM trucks WHERE json_extract(data_json,'$.transporter_user_id')=? ORDER BY created_at DESC LIMIT 300").bind(session.user.id).all();
    vehicles=await Promise.all((result.results||[]).map(async row=>{const location=await latestLocation(db,row.id);return{truck_id:row.id,registration_number:row.registration_number,truck_type:row.truck_type,status:row.status,location:location||null};}));
+   var shipments=[];
+   const assigned=await db.prepare("SELECT b.id,b.load_id,b.truck_id,l.reference,l.origin,l.destination,l.status,l.data_json FROM bookings b JOIN loads l ON l.id=b.load_id WHERE b.status='accepted' AND json_extract(b.data_json,'$.transporter_user_id')=? ORDER BY datetime(b.created_at) DESC LIMIT 300").bind(session.user.id).all();
+   for(const item of assigned.results||[]){
+    let loadData={};try{loadData=JSON.parse(item.data_json||"{}")}catch{}
+    const events=await db.prepare("SELECT event_type,note,created_at FROM shipment_tracking_events WHERE load_id=? ORDER BY datetime(created_at) DESC LIMIT 30").bind(item.load_id).all();
+    shipments.push({booking_id:item.id,load_id:item.load_id,reference:item.reference,origin:item.origin,destination:item.destination,status:item.status,truck_id:item.truck_id,events:events.results||[]});
+   }
   }else{
    const loads=await db.prepare("SELECT id,reference,origin,destination,status FROM loads WHERE json_extract(data_json,'$.client_user_id')=? ORDER BY created_at DESC LIMIT 300").bind(session.user.id).all();
    for(const load of loads.results||[]){
@@ -32,6 +39,6 @@ export async function onRequestGet({request,env}){
     vehicles.push({load_id:load.id,reference:load.reference,origin:load.origin,destination:load.destination,status:load.status,vehicle,events:events.results||[]});
    }
   }
-  return json({ok:true,role:admin?"admin":session.user.account_type,vehicles});
+  return json({ok:true,role:admin?"admin":session.user.account_type,vehicles,shipments:typeof shipments==="undefined"?[]:shipments});
  }catch(error){console.error("Tracking lookup failed",{name:error?.name||"Error"});return json({ok:false,error:"Unable to load tracking information."},500);}
 }
