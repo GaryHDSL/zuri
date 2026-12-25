@@ -1,17 +1,91 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Client Dashboard | Zuri Logistics Group</title><meta name="description" content="Your Zuri Logistics customer dashboard."><style>
-:root{--navy:#061d34;--blue:#103d68;--gold:#ffbd19}*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f3f6f9;color:var(--navy)}header{background:var(--navy);color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px}header a{color:#fff;text-decoration:none;font-weight:800}main{max-width:1080px;margin:48px auto;padding:0 20px}.welcome{background:linear-gradient(120deg,#061d34,#164e78);color:#fff;border-radius:18px;padding:38px}.welcome h1{font-size:clamp(30px,5vw,44px);margin:0 0 12px}.welcome p{color:#dce8f3;line-height:1.7}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.card{background:#fff;border:1px solid #e3eaf1;border-radius:14px;padding:24px;box-shadow:0 10px 28px #061d340b}.card h2{font-size:18px;margin:0 0 10px}.card p{color:#61758a;line-height:1.6}.action{display:inline-block;background:var(--gold);color:var(--navy);padding:12px 16px;border-radius:7px;text-decoration:none;font-weight:800;border:0;cursor:pointer}.message{padding:20px;background:#fff;border-radius:12px}@media(max-width:700px){.cards{grid-template-columns:1fr}.welcome{padding:26px}}</style></head>
-<body><header><a href="/">ZURI LOGISTICS GROUP</a><nav aria-label="Website and account navigation" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="/">Home</a><a href="/service.html">Services</a><a href="/mining.html">Mining</a><a href="/fleet.html">Fleet</a><a href="/repairs.html">Repairs &amp; ECU</a><a href="/sourcing.html">Sourcing</a><a href="/">Home</a><a href="/service.html">Services</a><a href="/mining.html">Mining</a><a href="/fleet.html">Fleet</a><a href="/repairs.html">Repairs &amp; ECU</a><a href="/sourcing.html">Sourcing</a><a href="/contact.html">Contact</a><a href="/dashboard.html" aria-current="page">Dashboard</a><button id="dashboardSignOut" type="button" style="background:#ffbd19;color:#061d34;border:0;border-radius:7px;padding:10px 14px;font-weight:800;cursor:pointer">Sign out</button></nav></header><main>
-<section class="welcome"><p style="color:#ffcf50;font-weight:800;letter-spacing:2px">CLIENT PORTAL</p><h1>Welcome to Zuri.</h1><p id="welcomeText">Checking your account…</p><a class="action" href="/contact.html">Send an enquiry</a></section>
-<section class="cards"><article class="card"><h2>Transport &amp; logistics</h2><p>Discuss truck availability, cross-border routes, cargo movements and project requirements.</p><a class="action" href="/contact.html">Request support</a></article><article class="card"><h2>Mining &amp; sourcing</h2><p>Share machinery, equipment, mineral sourcing and mining logistics requirements.</p><a class="action" href="/sourcing.html">Explore sourcing</a></article><article class="card"><h2>Account security</h2><p>Your sign-in is protected by a secure session. Sign out when you finish using a shared device.</p><button class="action" id="logoutButton" type="button">Sign out</button></article></section><p id="status" class="message" role="status"></p></main>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Dashboard | Zuri Logistics Group</title>
+<meta name="description" content="Your Zuri Logistics client portal: manage enquiries, request transport and explore the marketplace.">
+<style>
+:root{--navy:#102b46;--navy-deep:#0a2036;--blue:#24628c;--gold:#f4b72e;--ink:#182b3d;--muted:#687b8e;--line:#e5ebf0;--bg:#f5f7fa;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:inherit}.topbar{background:var(--navy);color:#fff}.topbar-inner{max-width:1160px;margin:auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none;font-weight:850;letter-spacing:.04em}.brand-mark{width:38px;height:38px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-size:21px;font-weight:900}.brand small{display:block;color:#c7d5e1;font-size:10px;letter-spacing:.16em;margin-top:2px}
+.nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.nav a{color:#e7eef5;text-decoration:none;font-size:13px;font-weight:650}.nav a:hover,.nav a[aria-current=page]{color:var(--gold)}.signout{border:1px solid #6e879c;background:transparent;color:#fff;border-radius:8px;padding:9px 13px;font-weight:750;cursor:pointer}.signout:hover{background:#ffffff16}
+main{max-width:1120px;margin:36px auto 64px;padding:0 22px}.welcome{background:linear-gradient(115deg,var(--navy-deep),#1d5278);color:#fff;border-radius:18px;padding:34px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px;box-shadow:0 12px 30px #102b4618}.eyebrow{margin:0 0 10px;color:#ffd36b;font-size:11px;font-weight:850;letter-spacing:.17em}.welcome h1{margin:0;font-size:clamp(28px,4vw,39px);letter-spacing:-.035em}.welcome-copy{max-width:620px;margin:10px 0 0;color:#d6e2ec;line-height:1.65;font-size:14px}.primary{display:inline-flex;align-items:center;justify-content:center;background:var(--gold);color:var(--navy-deep);text-decoration:none;border:0;border-radius:9px;padding:12px 17px;font-size:13px;font-weight:850;white-space:nowrap}.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:30px 0 14px}.section-head h2{margin:0;font-size:18px;letter-spacing:-.02em}.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{min-height:142px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;gap:15px;align-items:flex-start;text-decoration:none;box-shadow:0 5px 18px #102b4608;transition:transform .16s,border-color .16s}.tile:hover{transform:translateY(-2px);border-color:#b8cad9}.tile-icon{width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:#edf3f8;color:var(--blue);display:grid;place-items:center}.tile-icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tile h3{margin:2px 0 6px;font-size:15px}.tile p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}.arrow{margin-left:auto;color:#7890a4;font-size:20px}
+.activity{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:21px}.activity-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.activity h2{margin:0;font-size:17px}.activity-top a{color:var(--blue);font-size:12px;font-weight:750;text-decoration:none}.empty{margin-top:16px;border:1px dashed #d6e0e8;border-radius:11px;padding:24px;text-align:center}.empty-icon{width:42px;height:42px;margin:0 auto 10px;border-radius:50%;background:#f0f4f7;color:#6e8497;display:grid;place-items:center}.empty h3{font-size:14px;margin:0 0 5px}.empty p{font-size:12px;color:var(--muted);margin:0}
+.notice{margin-top:16px;padding:12px 14px;border-radius:9px;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5}.notice.error{border-color:#f0c7c7;background:#fff8f8;color:#8c3030}.footer{max-width:1120px;margin:0 auto;padding:0 22px 28px;color:#8291a0;font-size:11px;display:flex;justify-content:space-between;gap:12px}
+button:disabled{opacity:.65;cursor:wait}
+@media(max-width:760px){.topbar-inner{align-items:flex-start;flex-direction:column;padding:14px 18px}.nav{gap:13px}.nav a{font-size:12px}.welcome{padding:25px;align-items:flex-start;flex-direction:column}.welcome .primary{width:100%}main{margin-top:22px;padding:0 16px}.actions{grid-template-columns:1fr}.tile{min-height:118px;padding:17px}.section-head{margin-top:24px}.footer{padding:0 16px 24px;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="topbar-inner">
+  <a class="brand" href="/" aria-label="Zuri Logistics Group home"><span class="brand-mark">Z</span><span>ZURI LOGISTICS<small>CLIENT PORTAL</small></span></a>
+  <nav class="nav" aria-label="Client navigation">
+   <a href="/">Home</a><a href="/service.html">Services</a><a href="/sourcing.html">Marketplace</a><a href="/contact.html">Contact</a><a href="/dashboard.html" aria-current="page">Dashboard</a>
+   <button class="signout" id="signOutButton" type="button">Sign out</button>
+  </nav>
+ </div>
+</header>
+<main>
+ <section class="welcome" aria-labelledby="welcomeTitle">
+  <div><p class="eyebrow">YOUR CLIENT PORTAL</p><h1 id="welcomeTitle">Welcome to Zuri.</h1><p class="welcome-copy" id="welcomeText">Checking your account…</p></div>
+  <a class="primary" href="/contact.html">Send an enquiry <span aria-hidden="true">&nbsp;→</span></a>
+ </section>
+ <div class="section-head"><div><h2>Quick actions</h2><p>Everything you need to get your logistics moving.</p></div></div>
+ <section class="actions" aria-label="Client quick actions">
+  <a class="tile" href="/contact.html"><span class="tile-icon"><svg viewBox="0 0 24 24"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span><span><h3>Request transport</h3><p>Ask for transport, cross-border delivery or a logistics quotation.</p></span><span class="arrow" aria-hidden="true">›</span></a>
+  <a class="tile" href="/sourcing.html"><span class="tile-icon"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10h5M10.5 7.5v5"/></svg></span><span><h3>Marketplace</h3><p>Explore sourcing opportunities, available loads and business listings.</p></span><span class="arrow" aria-hidden="true">›</span></a>
+  <a class="tile" href="/quote.html"><span class="tile-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg></span><span><h3>Quotations</h3><p>Request a quotation for your transport or project requirements.</p></span><span class="arrow" aria-hidden="true">›</span></a>
+  <a class="tile" href="/contact.html"><span class="tile-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span><h3>Contact Zuri</h3><p>Speak to our team about an enquiry, shipment or service.</p></span><span class="arrow" aria-hidden="true">›</span></a>
+ </section>
+ <section class="activity" aria-labelledby="activityTitle">
+  <div class="activity-top"><h2 id="activityTitle">Recent activity</h2><a href="/contact.html">Create an enquiry&nbsp; →</a></div>
+  <div class="empty"><span class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v14H4zM4 8l8 5 8-5"/></svg></span><h3>Your activity will appear here</h3><p>Enquiry updates and messages will be shown here when available.</p></div>
+ </section>
+ <p class="notice" id="status" role="status" aria-live="polite">Your account session is being checked securely.</p>
+</main>
+<footer class="footer"><span>© <span id="year"></span> Zuri Logistics Group</span><span>Container Logistics · Mining Logistics · Logistics Control Tower</span></footer>
 <script>
-const status=document.getElementById('status');
-function showSessionProblem(message){document.getElementById('welcomeText').textContent='Your dashboard is open, but we could not verify the sign-in session.';status.textContent=message+' ';const link=document.createElement('a');link.href='/account.html';link.className='action';link.textContent='Sign in again';status.appendChild(link);}
-async function verifyDashboardSession(){try{const r=await fetch('/api/auth/me',{credentials:'same-origin',headers:{'Accept':'application/json'},cache:'no-store'});const type=r.headers.get('content-type')||'';if(!type.toLowerCase().includes('application/json')){showSessionProblem('The account service returned an unexpected response (HTTP '+r.status+'). Please try refreshing.');return;}const d=await r.json();if(r.ok&&d.user){if(d.user.is_admin){location.replace('/admin.html');return;}document.getElementById('welcomeText').textContent='Signed in as '+d.user.name+' ('+d.user.email+'). Use your client portal to contact Zuri Logistics Group.';status.textContent='You are signed in.';return;}const reasons={session_cookie_missing:'Your browser did not send the sign-in cookie.',session_not_found_or_expired:'The sign-in session was not found or has expired.',database_unavailable:'The account database is temporarily unavailable.'};showSessionProblem(reasons[d.reason]||'The session could not be verified (HTTP '+r.status+').');}catch(e){showSessionProblem('The account service could not be reached. Your dashboard has not redirected you. Please refresh in a moment.');}}
+const statusEl=document.getElementById('status');
+const welcomeText=document.getElementById('welcomeText');
+document.getElementById('year').textContent=new Date().getFullYear();
+function showSessionProblem(message){
+ welcomeText.textContent='We could not verify your sign-in session.';
+ statusEl.className='notice error';
+ statusEl.textContent=message+' ';
+ const link=document.createElement('a');link.href='/account.html';link.textContent='Sign in again';link.style.cssText='color:#164e78;font-weight:800;margin-left:5px';
+ statusEl.appendChild(link);
+}
+async function verifyDashboardSession(){
+ try{
+  const response=await fetch('/api/auth/me',{method:'GET',credentials:'same-origin',headers:{Accept:'application/json'},cache:'no-store'});
+  const type=response.headers.get('content-type')||'';
+  if(!type.toLowerCase().includes('application/json')){showSessionProblem('The account service returned an unexpected response (HTTP '+response.status+'). Please refresh and try again.');return;}
+  const data=await response.json();
+  if(response.ok&&data.user){
+   if(data.user.is_admin){location.replace('/admin.html');return;}
+   welcomeText.textContent='Hello, '+(data.user.name||'Client')+'. Manage your enquiries and connect with our logistics team from one place.';
+   statusEl.className='notice';statusEl.textContent='Signed in as '+(data.user.email||'your Zuri account')+'. Your client portal is ready.';
+   return;
+  }
+  const reasons={session_cookie_missing:'Your browser did not send the sign-in cookie.',session_not_found_or_expired:'Your sign-in session has expired or could not be found.',database_unavailable:'The account database is temporarily unavailable.'};
+  showSessionProblem(reasons[data.reason]||'Your session could not be verified (HTTP '+response.status+').');
+ }catch(error){showSessionProblem('The account service could not be reached. Please check your connection and refresh.');}
+}
+async function signOut(){
+ const button=document.getElementById('signOutButton');button.disabled=true;button.textContent='Signing out…';
+ try{
+  const response=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},cache:'no-store'});
+  if(!response.ok)throw new Error('Sign out failed (HTTP '+response.status+').');
+  location.replace('/account.html');
+ }catch(error){button.disabled=false;button.textContent='Sign out';statusEl.className='notice error';statusEl.textContent='Unable to sign out. Please try again.';}
+}
+document.getElementById('signOutButton').addEventListener('click',signOut);
 verifyDashboardSession();
-document.getElementById('logoutButton').addEventListener('click',async()=>{const b=document.getElementById('logoutButton');b.disabled=true;try{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});if(!r.ok)throw new Error('Sign out failed');location.replace('/account.html');}catch(e){status.textContent='Unable to sign out. Please try again.';b.disabled=false;}});
 </script>
-<script>
-document.getElementById('dashboardSignOut').addEventListener('click',async()=>{const button=document.getElementById('dashboardSignOut');button.disabled=true;try{const response=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});if(!response.ok)throw new Error('Sign out failed');location.replace('/account.html');}catch(error){button.disabled=false;document.getElementById('status').textContent='Unable to sign out. Please try again.';}});
-</script>
-</body></html>
+</body>
+</html>
