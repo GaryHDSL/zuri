@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
         password.length < 12 || password.length > 200) {
       return json({
         ok: false,
-        error: "Enter your name, a valid email and a password of at least 12 characters.",
+        error: "Choose Client or Transporter, enter your name and a valid email, and use a password of at least 12 characters.",
         reference: requestId
       }, 400);
     }
