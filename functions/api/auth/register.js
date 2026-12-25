@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
 
     stage = "input_validation";
     if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-        password.length < 12 || password.length > 200) {
+        !accountType || password.length < 12 || password.length > 200) {
       return json({
         ok: false,
         error: "Choose Client or Transporter, enter your name and a valid email, and use a password of at least 12 characters.",
