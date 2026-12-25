@@ -83,17 +83,19 @@ export async function onRequestPost({ request, env }) {
     const host = new URL(request.url).hostname;
     const cookieDomain = host === "zurilogisticsgroup.co.za" || host.endsWith(".zurilogisticsgroup.co.za") ? "; Domain=.zurilogisticsgroup.co.za" : "";
 
-    return json({
+    const response = json({
       ok: true,
       user: {
         id: user.id,
         name: user.name,
         email: user.email,
-        is_admin: !!env.ADMIN_EMAIL && user.email === env.ADMIN_EMAIL.trim().toLowerCase()
+        is_admin: !!env.ADMIN_EMAIL && user.email.trim().toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
       }
-    }, 200, {
-      "set-cookie": `zuri_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800${cookieDomain}`
     });
+    // Remove any legacy host-only cookie, then issue one shared-domain cookie.
+    response.headers.append("set-cookie", "zuri_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0");
+    response.headers.append("set-cookie", `zuri_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800${cookieDomain}`);
+    return response;
   } catch (error) {
     console.error("Zuri login failed", {
       requestId,
