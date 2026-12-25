@@ -18,7 +18,8 @@ export async function onRequestPost({request,env}){
   const truck=await ownedTruck(db,truckId,session.user.id);if(!truck)return json({ok:false,error:"This truck is not registered to your transporter account."},404);
   if(action==="start"){
    if(body.consent!==true)return json({ok:false,error:"The driver must explicitly consent before location sharing starts."},422);
-   const active=await db.prepare("SELECT id FROM tracking_sessions WHERE truck_id=? AND user_id=? AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1").bind(truckId,session.user.id).first();
+   await db.prepare("UPDATE tracking_sessions SET ended_at=CURRENT_TIMESTAMP WHERE truck_id=? AND user_id=? AND ended_at IS NULL AND last_seen_at <= datetime('now','-5 minutes')").bind(truckId,session.user.id).run();
+   const active=await db.prepare("SELECT id FROM tracking_sessions WHERE truck_id=? AND user_id=? AND ended_at IS NULL AND last_seen_at > datetime('now','-5 minutes') ORDER BY started_at DESC LIMIT 1").bind(truckId,session.user.id).first();
    if(active)return json({ok:true,session_id:active.id,message:"Location sharing is already active."});
    const id=crypto.randomUUID();
    await db.prepare("INSERT INTO tracking_sessions (id,truck_id,user_id,source,consented_at) VALUES (?,?,?,'phone_gps',?)").bind(id,truckId,session.user.id,new Date().toISOString()).run();
@@ -36,6 +37,7 @@ export async function onRequestPost({request,env}){
   const active=await db.prepare("SELECT id FROM tracking_sessions WHERE truck_id=? AND user_id=? AND ended_at IS NULL ORDER BY started_at DESC LIMIT 1").bind(truckId,session.user.id).first();
   if(!active)return json({ok:false,error:"Start location sharing and give consent before sending GPS updates."},409);
   await db.prepare("INSERT INTO vehicle_locations (id,truck_id,session_id,user_id,latitude,longitude,accuracy,speed,heading,source) VALUES (?,?,?,?,?,?,?,?,?,'phone_gps')").bind(crypto.randomUUID(),truckId,active.id,session.user.id,latitude,longitude,accuracy,speed,heading).run();
+  await db.prepare("UPDATE tracking_sessions SET last_seen_at=CURRENT_TIMESTAMP WHERE id=?").bind(active.id).run();
   return json({ok:true,recorded_at:new Date().toISOString()});
  }catch(error){console.error("Vehicle location update failed",{name:error?.name||"Error"});return json({ok:false,error:"Unable to save the vehicle location."},500);}
 }
