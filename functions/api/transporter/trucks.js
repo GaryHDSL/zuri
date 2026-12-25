@@ -75,7 +75,7 @@ export async function onRequestPost({ request, env }) {
   const today = new Date().toISOString().slice(0, 10);
   if (!registration || !truckType || !company || !contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !phone || !Number.isFinite(capacity) || capacity <= 0 || capacity > 200 ||
-      !driverName || !driverPhone || !licenceNumber || !licenceClass || !clean(body.driver_nationality,80) || !clean(body.passport_number,80) || !origin || !destination || body.prdp !== true || body.driver_cross_border_permit !== true || body.vehicle_cross_border_permit !== true || body.roadworthy !== true || !licenceExpiry || licenceExpiry < today || !prdpExpiry || prdpExpiry < today || !passportExpiry || passportExpiry < today || !medicalExpiry || medicalExpiry < today || !dateValid(licenceExpiry) || !dateValid(prdpExpiry) || !dateValid(passportExpiry) || !dateValid(medicalExpiry) || body.declaration !== true) {
+      !driverName || !driverPhone || !licenceNumber || !licenceClass || !clean(body.driver_nationality,80) || !clean(body.passport_number,80) || !origin || !destination || body.prdp !== true || body.medical_fitness !== true || body.driver_cross_border_permit !== true || body.vehicle_cross_border_permit !== true || body.roadworthy !== true || !licenceExpiry || licenceExpiry < today || !prdpExpiry || prdpExpiry < today || !passportExpiry || passportExpiry < today || !medicalExpiry || medicalExpiry < today || !dateValid(licenceExpiry) || !dateValid(prdpExpiry) || !dateValid(passportExpiry) || !dateValid(medicalExpiry) || body.declaration !== true) {
     return json({ ok: false, error: "Complete all required transporter, truck, driver, route and declaration fields." }, 422);
   }
 
