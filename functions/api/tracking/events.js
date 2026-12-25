@@ -18,6 +18,8 @@ export async function onRequestPost({request,env}){
    if(!assignment)return json({ok:false,error:"You can only update milestones for loads assigned to your transporter account."},403);
   }
   await db.prepare("INSERT INTO shipment_tracking_events (id,load_id,actor_user_id,event_type,note) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),loadId,admin?"admin":session.user.id,eventType,note).run();
+  const nextStatus={load_confirmed:"confirmed",truck_assigned:"assigned",collected:"collected",in_transit:"in_transit",border_crossing:"border_crossing",customs_cleared:"customs_cleared",delivered:"delivered",proof_of_delivery:"delivered"}[eventType];
+  await db.prepare("UPDATE loads SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(nextStatus,loadId).run();
   return json({ok:true,message:"Shipment milestone saved."},201);
  }catch(error){console.error("Shipment milestone save failed",{name:error?.name||"Error"});return json({ok:false,error:"Unable to save the shipment milestone."},500);}
 }
