@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS tracking_sessions (
   source TEXT NOT NULL DEFAULT 'phone_gps' CHECK (source IN ('phone_gps','gps_device')),
   consented_at TEXT NOT NULL,
   started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  ended_at TEXT
+  ended_at TEXT,
+  last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_tracking_sessions_active ON tracking_sessions(truck_id, user_id, ended_at);
 CREATE TABLE IF NOT EXISTS vehicle_locations (
