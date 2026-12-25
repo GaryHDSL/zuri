@@ -28,6 +28,15 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 .action{padding:9px 13px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550;cursor:pointer;font-weight:700}.action:hover{background:#f8fafc}
 .tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:13px;border-bottom:1px solid #e9eef3;font-size:13px;vertical-align:top}th{background:#f8fafc;color:#52687d}select{padding:8px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550}.empty{padding:30px;text-align:center;color:#687c90}.error{color:#a12d2d;margin:15px 0;min-height:20px}
 .notice{border:1px solid #e8edf2;background:#f8fafc;border-radius:10px;padding:14px;color:#52687d;font-size:13px;line-height:1.6}
+.admin-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.admin-toolbar input,.admin-toolbar select{min-height:38px;padding:9px 11px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550;font:inherit;font-size:13px}
+.admin-toolbar input[type=search]{flex:1;min-width:210px}
+.admin-toolbar .action.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.refresh-meta{font-size:11px;color:var(--muted);margin-left:auto}
+.health-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;font-size:12px;color:var(--muted)}
+.health-dot{width:9px;height:9px;border-radius:50%;background:#c18a22;display:inline-block}
+.health-dot.ok{background:#21864b}.health-dot.bad{background:#b53b3b}
+@media(max-width:540px){.admin-toolbar input[type=search]{min-width:100%}.refresh-meta{margin-left:0;width:100%}}
 @media(max-width:1050px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.layout{grid-template-columns:1fr;margin:12px auto}.menu-toggle{display:inline-flex}header{padding:12px 15px}.sidebar{display:none;position:static;height:auto;min-height:0}.sidebar.open{display:block}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-title{grid-column:1/-1}.panel{padding:18px}}
 @media(max-width:540px){.card-grid,.sidebar nav{grid-template-columns:1fr}.top h1{font-size:24px}header nav a{display:none}.stats{gap:8px}.stat{min-width:calc(50% - 8px)}}
@@ -70,9 +79,9 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 <main>
 <section class="panel" id="overview">
  <div class="top"><div><div class="eyebrow">Administrator workspace</div><h1>Business overview</h1><p class="muted">Manage Zuri’s services, customers, transport operations, finance and website from one place.</p></div></div>
- <div class="stats"><div class="stat"><span>Enquiries received</span><b id="total">—</b></div><div class="stat"><span>New enquiries</span><b id="newCount">—</b></div><div class="stat"><span>In progress</span><b id="progressCount">—</b></div></div>
+ <div class="stats"><div class="stat"><span>Enquiries received</span><b id="total">—</b></div><div class="stat"><span>New enquiries</span><b id="newCount">—</b></div><div class="stat"><span>In progress</span><b id="progressCount">—</b></div><div class="stat"><span>Completed</span><b id="completedCount">—</b></div></div>
  <div class="eyebrow" style="margin-top:18px">User accounts</div><div class="stats"><div class="stat"><span>Total registered users</span><b id="userTotal">—</b></div><div class="stat"><span>Administrator accounts</span><b id="adminTotal">—</b></div><div class="stat"><span>Other registered accounts</span><b id="nonAdminTotal">—</b></div></div>
- <div class="notice">Your administrator session is checked before business data is loaded. Use the navigation to move between the available management areas.</div>
+ <div class="health-strip"><span class="health-dot" id="healthDot"></span><strong id="healthText">Checking platform health…</strong><span>Live service check</span></div><div class="notice">Your administrator session is checked before business data is loaded. Use the navigation to move between the available management areas.</div>
 </section>
 <section class="panel" id="services">
  <div class="section-head"><div><div class="eyebrow">Business operations</div><h2>Services directory</h2><p class="muted">Quick access to Zuri’s service pages and business lines.</p></div></div>
@@ -116,7 +125,17 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 </section>
 <section class="panel" id="enquiries">
  <div class="top"><div><div class="eyebrow">Customer management</div><h2 style="margin:0;color:var(--navy)">Customer enquiries</h2><p class="muted">Review and update customer, transport, mining and sourcing enquiries.</p></div><button class="action" id="refresh">Refresh enquiries</button></div>
- <p class="error" id="error" role="alert"></p><div id="sessionRecovery" class="session-recovery" role="status" hidden><span>Your administrator session is missing or expired. Sign in again to unlock the admin workspace.</span><a href="/account.html">Go to sign in</a></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
+ <p class="error" id="error" role="alert"></p><div id="sessionRecovery" class="session-recovery" role="status" hidden><span>Your administrator session is missing or expired. Sign in again to unlock the admin workspace.</span><a href="/account.html">Go to sign in</a></div>
+ <div class="admin-toolbar" aria-label="Enquiry tools">
+  <input id="enquirySearch" type="search" placeholder="Search customer, company, email, phone or service…" aria-label="Search enquiries">
+  <select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option value="new">New</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="archived">Archived</option></select>
+  <select id="serviceFilter" aria-label="Filter by service"><option value="all">All services</option></select>
+  <button class="action" id="clearFilters" type="button">Clear filters</button>
+  <button class="action primary" id="exportEnquiries" type="button">Export CSV</button>
+  <span class="refresh-meta" id="refreshMeta" aria-live="polite">Not refreshed yet</span>
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
+ <p class="muted" id="resultCount" aria-live="polite"></p>
 </section>
 <section class="panel" id="transporters"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Transporter accounts</h2><p class="muted">Transporter-facing account and document access.</p></div></div><div class="card-grid"><article class="module-card"><h3>Transporter portal</h3><p>Open the transporter account area. Approval and account administration actions are not exposed in this navigation yet.</p><a href="/trans.html">Open transporter portal ↗</a></article><article class="module-card"><h3>Transporter documents</h3><p>Review the document submission area.</p><a href="/transporter-documents.html">Open documents ↗</a></article></div></section>
 <section class="panel" id="clients"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Client accounts</h2></div></div><div class="card-grid"><article class="module-card"><h3>Client account access</h3><p>Open the account sign-in and registration page.</p><a href="/account.html">Open account page ↗</a></article></div></section>
@@ -137,50 +156,60 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 <script>
 const rows=document.getElementById('rows'),error=document.getElementById('error');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let allEnquiries=[];
+function updateStats(){
+ document.getElementById('total').textContent=allEnquiries.length;
+ document.getElementById('newCount').textContent=allEnquiries.filter(x=>x.status==='new').length;
+ document.getElementById('progressCount').textContent=allEnquiries.filter(x=>x.status==='in_progress').length;
+ document.getElementById('completedCount').textContent=allEnquiries.filter(x=>x.status==='completed').length;
+}
+function currentFiltered(){
+ const q=document.getElementById('enquirySearch').value.trim().toLowerCase(),status=document.getElementById('statusFilter').value,service=document.getElementById('serviceFilter').value;
+ return allEnquiries.filter(x=>[x.name,x.company,x.email,x.phone,x.form_type,x.service,x.details].join(' ').toLowerCase().includes(q)&&(status==='all'||x.status===status)&&(service==='all'||(x.service||'Unspecified')===service));
+}
+function renderEnquiries(){
+ const items=currentFiltered();
+ rows.innerHTML=items.length?items.map(x=>'<tr><td>'+esc(x.created_at)+'</td><td><b>'+esc(x.name)+'</b><br>'+esc(x.company)+'</td><td><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a><br>'+esc(x.phone)+'</td><td>'+esc(x.form_type)+'<br>'+esc(x.service)+'</td><td>'+esc(x.details)+'</td><td><select data-id="'+esc(x.id)+'" aria-label="Status for '+esc(x.name)+'"><option value="new" '+(x.status==='new'?'selected':'')+'>New</option><option value="in_progress" '+(x.status==='in_progress'?'selected':'')+'>In progress</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Completed</option><option value="archived" '+(x.status==='archived'?'selected':'')+'>Archived</option></select></td></tr>').join(''):'<tr><td colspan="6" class="empty">'+(allEnquiries.length?'No enquiries match these filters.':'No enquiries have been received yet.')+'</td></tr>';
+ document.getElementById('resultCount').textContent='Showing '+items.length+' of '+allEnquiries.length+' enquiries.';
+ rows.querySelectorAll('select').forEach(s=>s.addEventListener('change',async()=>{s.disabled=true;try{const r=await fetch('/api/admin/enquiries',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({id:s.dataset.id,status:s.value})}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not update enquiry status.');const item=allEnquiries.find(x=>String(x.id)===s.dataset.id);if(item)item.status=s.value;updateStats();renderEnquiries();}catch(e){error.textContent=e.message;load();}}));
+}
+function exportCsv(){
+ const fields=['created_at','name','company','email','phone','form_type','service','details','status'],cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=[fields.join(','),...currentFiltered().map(x=>fields.map(f=>cell(x[f])).join(','))].join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download='zuri-enquiries-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
 async function load(){
- error.textContent='';
- document.getElementById('sessionRecovery').hidden=true;
+ error.textContent='';document.getElementById('sessionRecovery').hidden=true;
  try{
-  const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
-  const meData=await me.json().catch(()=>({}));
-  if(!me.ok){
-   const reasons={session_cookie_missing:'No administrator sign-in cookie was received by the server.',session_not_found_or_expired:'The administrator session was not found or has expired.',database_unavailable:'The account database is temporarily unavailable.'};
-   error.textContent=reasons[meData.reason]||'Could not verify administrator access (HTTP '+me.status+').';
-   document.getElementById('sessionRecovery').hidden=false;
-   rows.innerHTML='<tr><td colspan="6" class="empty">Sign in again to load protected administration data.</td></tr>';
-   document.getElementById('total').textContent='—';document.getElementById('newCount').textContent='—';document.getElementById('progressCount').textContent='—';
-   return;
-  }
-  if(!meData.user?.is_admin){error.textContent='This account is signed in but is not authorised for administration.';rows.innerHTML='<tr><td colspan="6" class="empty">Administrator access required. Sign out and use the configured administrator account.</td></tr>';return;}
-  const userCountsResponse=await fetch('/api/admin/user-counts',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
-  const userCounts=await userCountsResponse.json().catch(()=>({}));
-  if(userCountsResponse.ok&&userCounts.ok){
-   document.getElementById('userTotal').textContent=Number(userCounts.total_users).toLocaleString();
-   document.getElementById('adminTotal').textContent=Number(userCounts.admin_users).toLocaleString();
-   document.getElementById('nonAdminTotal').textContent=Number(userCounts.non_admin_users).toLocaleString();
-  }else{
-   document.getElementById('userTotal').textContent='—';document.getElementById('adminTotal').textContent='—';document.getElementById('nonAdminTotal').textContent='—';
-  }
-  const r=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}}),d=await r.json();
-  if(!r.ok)throw new Error(d.error||'Unable to load enquiries');
-  const items=d.enquiries||[];
-  document.getElementById('total').textContent=items.length;
-  document.getElementById('newCount').textContent=items.filter(x=>x.status==='new').length;
-  document.getElementById('progressCount').textContent=items.filter(x=>x.status==='in_progress').length;
-  rows.innerHTML=items.length?items.map(x=>'<tr><td>'+esc(x.created_at)+'</td><td><b>'+esc(x.name)+'</b><br>'+esc(x.company)+'</td><td><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a><br>'+esc(x.phone)+'</td><td>'+esc(x.form_type)+'<br>'+esc(x.service)+'</td><td>'+esc(x.details)+'</td><td><select data-id="'+esc(x.id)+'"><option value="new" '+(x.status==='new'?'selected':'')+'>New</option><option value="in_progress" '+(x.status==='in_progress'?'selected':'')+'>In progress</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Completed</option><option value="archived" '+(x.status==='archived'?'selected':'')+'>Archived</option></select></td></tr>').join(''):'<tr><td colspan="6" class="empty">No enquiries have been received yet.</td></tr>';
-  rows.querySelectorAll('select').forEach(s=>s.addEventListener('change',async()=>{const update=await fetch('/api/admin/enquiries',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.dataset.id,status:s.value})});if(!update.ok){error.textContent='Could not update enquiry status.';load();}}));
+  const me=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}}),md=await me.json().catch(()=>({}));
+  if(!me.ok){const reasons={session_cookie_missing:'No administrator sign-in cookie was received by the server.',session_not_found_or_expired:'The administrator session was not found or has expired.',database_unavailable:'The account database is temporarily unavailable.'};error.textContent=reasons[md.reason]||'Could not verify administrator access (HTTP '+me.status+').';document.getElementById('sessionRecovery').hidden=false;rows.innerHTML='<tr><td colspan="6" class="empty">Sign in again to load protected administration data.</td></tr>';['total','newCount','progressCount','completedCount','userTotal','adminTotal','nonAdminTotal'].forEach(id=>document.getElementById(id).textContent='—');return;}
+  if(!md.user?.is_admin){error.textContent='This account is signed in but is not authorised for administration.';rows.innerHTML='<tr><td colspan="6" class="empty">Administrator access required.</td></tr>';return;}
+  const dot=document.getElementById('healthDot'),healthText=document.getElementById('healthText');
+  try{const hr=await fetch('/api/health',{credentials:'same-origin',cache:'no-store'}),hd=await hr.json();dot.className='health-dot '+(hr.ok&&hd.ok?'ok':'bad');healthText.textContent=hr.ok&&hd.ok?'Platform services responding':'Platform health needs attention';}catch{dot.className='health-dot bad';healthText.textContent='Health check unavailable';}
+  const uc=await fetch('/api/admin/user-counts',{credentials:'same-origin',cache:'no-store'}),ud=await uc.json().catch(()=>({}));
+  if(uc.ok&&ud.ok){document.getElementById('userTotal').textContent=Number(ud.total_users).toLocaleString();document.getElementById('adminTotal').textContent=Number(ud.admin_users).toLocaleString();document.getElementById('nonAdminTotal').textContent=Number(ud.non_admin_users).toLocaleString();}else ['userTotal','adminTotal','nonAdminTotal'].forEach(id=>document.getElementById(id).textContent='—');
+  const r=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}}),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Unable to load enquiries');
+  allEnquiries=d.enquiries||[];updateStats();
+  const sf=document.getElementById('serviceFilter'),selected=sf.value,services=[...new Set(allEnquiries.map(x=>x.service||'Unspecified'))].sort((a,b)=>a.localeCompare(b));
+  sf.innerHTML='<option value="all">All services</option>'+services.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');if(services.includes(selected))sf.value=selected;
+  renderEnquiries();document.getElementById('refreshMeta').textContent='Last refreshed '+new Date().toLocaleTimeString();
  }catch(e){error.textContent=e.message;rows.innerHTML='<tr><td colspan="6" class="empty">Enquiries could not be loaded.</td></tr>';}
 }
 document.getElementById('refresh').addEventListener('click',load);
+document.getElementById('enquirySearch').addEventListener('input',renderEnquiries);
+document.getElementById('statusFilter').addEventListener('change',renderEnquiries);
+document.getElementById('serviceFilter').addEventListener('change',renderEnquiries);
+document.getElementById('clearFilters').addEventListener('click',()=>{document.getElementById('enquirySearch').value='';document.getElementById('statusFilter').value='all';document.getElementById('serviceFilter').value='all';renderEnquiries();});
+document.getElementById('exportEnquiries').addEventListener('click',exportCsv);
 document.getElementById('logout').addEventListener('click',async()=>{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});if(r.ok)location.href='/account.html';else error.textContent='Unable to sign out. Please try again.';});
 document.getElementById('menuToggle').addEventListener('click',()=>{const sidebar=document.getElementById('adminSidebar'),open=sidebar.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(open));});
 document.querySelectorAll('.side-link').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));a.classList.add('active');if(window.matchMedia('(max-width:800px)').matches)document.getElementById('adminSidebar').classList.remove('open');}));
 load();
-
 const navSearch=document.getElementById('adminNavSearch');
 navSearch.addEventListener('input',()=>{const q=navSearch.value.trim().toLowerCase();document.querySelectorAll('#adminSidebar .side-link').forEach(link=>{link.hidden=!!q&&!link.textContent.toLowerCase().includes(q);});document.querySelectorAll('#adminSidebar .side-title').forEach(title=>{if(title.htmlFor==='adminNavSearch')return;let node=title.nextElementSibling,visible=false;while(node&&!node.classList.contains('side-title')){if(node.classList.contains('side-link')&&!node.hidden)visible=true;node=node.nextElementSibling;}title.hidden=!!q&&!visible;});});
 const sections=[...document.querySelectorAll('main .panel[id]')];
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio).slice(0,1).forEach(entry=>{document.querySelectorAll('.side-link').forEach(link=>{const active=link.getAttribute('href')==='#'+entry.target.id;link.classList.toggle('active',active);if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});});},{rootMargin:'-18% 0px -68% 0px',threshold:[0,.2,.5]});sections.forEach(section=>observer.observe(section));}
-</script>
+</script>>
 <script src="/zuri-account.js" defer></script>
 </body></html>
