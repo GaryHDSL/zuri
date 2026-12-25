@@ -46,6 +46,8 @@ button:disabled{opacity:.65;cursor:wait}
   <div class="activity-top"><h2 id="postLoadTitle">Post a load</h2><span style="font-size:12px;color:#687b8e">Private until Zuri approves it</span></div>
   <p style="font-size:12px;color:#687b8e;line-height:1.6">Tell us what needs moving. Zuri reviews each submission before publishing it to eligible transporters. Your name, company and contact details are never shown on the transporter load board.</p>
   <form id="clientLoadForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+   <label>Company (optional)<input name="company" maxlength="180" placeholder="Company / organisation"></label>
+   <label>Contact phone (optional)<input name="phone" maxlength="60" placeholder="Phone number for Zuri"></label>
    <label>Collection location<input name="origin" required maxlength="160" placeholder="Town, city or facility"></label>
    <label>Delivery location<input name="destination" required maxlength="160" placeholder="Town, city or facility"></label>
    <label>Cargo type<input name="cargo_type" required maxlength="100" placeholder="e.g. mining equipment"></label>
