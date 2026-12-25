@@ -1,5 +1,13 @@
 {
   "version": 1,
-  "include": ["/api/*", "/admin.html", "/admin", "/dashboard.html", "/dashboard", "/account-security.html"],
+  "include": [
+    "/api/*",
+    "/admin.html",
+    "/admin",
+    "/dashboard.html",
+    "/dashboard",
+    "/account-security.html",
+    "/admin-password-reset*"
+  ],
   "exclude": []
 }
