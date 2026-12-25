@@ -1,4 +1,5 @@
 import { getUsersDb } from "../_db.js";
+import { getSession, getSessionTokens } from "../_auth.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -38,16 +39,12 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "Invalid request origin." }, 403);
   }
 
-  const cookieHeader = request.headers.get("Cookie") || "";
-  const token = cookieHeader.split(";").map(part => part.trim())
-    .find(part => part.startsWith("zuri_session="))?.slice("zuri_session=".length);
-  if (!token) return json({ ok: false, error: "Please sign in before changing your password." }, 401);
-
-  const tokenHash = await digest(token);
-  const user = await db.prepare(
-    "SELECT u.id,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now')"
-  ).bind(tokenHash).first();
-  if (!user) return json({ ok: false, error: "Your sign-in session has expired. Sign in again." }, 401);
+  if (getSessionTokens(request).length === 0) {
+    return json({ ok: false, error: "Please sign in before changing your password." }, 401);
+  }
+  const session = await getSession(request, env);
+  if (!session) return json({ ok: false, error: "Your sign-in session has expired. Sign in again." }, 401);
+  const { user, tokenHash } = session;
 
   let body;
   try { body = await request.json(); } catch {
