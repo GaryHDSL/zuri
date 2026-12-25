@@ -89,6 +89,9 @@ export async function onRequestPost({ request, env }) {
         id: user.id,
         name: user.name,
         email: user.email,
+        account_type: user.account_type || "client",
+        status: user.status || "active",
+        dashboard_url: user.account_type === "transporter" ? "/transporter-documents.html" : "/marketplace.html",
         is_admin: !!env.ADMIN_EMAIL && user.email.trim().toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
       }
     });
