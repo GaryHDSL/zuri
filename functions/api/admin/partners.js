@@ -31,6 +31,8 @@ export async function onRequestPost({ request, env }) {
   if (!company || !country || !emailOk(email) || !sourceUrl || !/^https:\/\//i.test(sourceUrl) || !basis || body.contact_permission !== true) {
     return json({ ok: false, error: "Company, country, valid email, HTTPS source URL, documented contact basis and permission confirmation are required." }, 400);
   }
+  const existing = await db.prepare("SELECT id FROM partner_prospects WHERE lower(email)=? AND status!='opted_out' LIMIT 1").bind(email).first();
+  if (existing) return json({ ok: false, error: "This email address is already in the partner network." }, 409);
   const id = crypto.randomUUID();
   await db.prepare(`INSERT INTO partner_prospects
     (id,company_name,country,contact_name,email,phone,website,services,routes,capacity,source_type,source_url,permission_basis,contact_permission,public_listing_opt_in,opt_out_token,status)
