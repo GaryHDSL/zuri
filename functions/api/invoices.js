@@ -47,3 +47,27 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "Could not create invoice." }, 500);
   }
 }
+
+export async function onRequestPatch({ request, env }) {
+  if (!await isAdmin(request, env)) return json({ ok: false, error: "Administrator sign-in required." }, 401);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ ok: false, error: "Invalid request origin." }, 403);
+  const db = getFinanceDb(env);
+  if (!db) return json({ ok: false, error: "Finance database is not configured." }, 503);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON body." }, 400); }
+  const id = clean(body.id, 80);
+  const status = clean(body.status, 20);
+  if (!id || !["draft", "sent", "overdue", "paid", "cancelled"].includes(status)) {
+    return json({ ok: false, error: "Provide a valid invoice id and status." }, 400);
+  }
+  try {
+    const result = await db.prepare("UPDATE invoices SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status, id).run();
+    if (!result.meta?.changes) return json({ ok: false, error: "Invoice not found." }, 404);
+    const invoice = await db.prepare("SELECT * FROM invoices WHERE id=?").bind(id).first();
+    return json({ ok: true, invoice });
+  } catch (error) {
+    console.error("Invoice status update failed", error);
+    return json({ ok: false, error: "Could not update invoice status." }, 500);
+  }
+}
