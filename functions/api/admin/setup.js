@@ -31,7 +31,7 @@ async function passwordHash(password, salt) {
     name: "PBKDF2",
     hash: "SHA-256",
     salt: new TextEncoder().encode(salt),
-    iterations: 100000
+    iterations: 210000
   }, key, 256));
 }
 
