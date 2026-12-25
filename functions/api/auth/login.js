@@ -5,13 +5,13 @@ const hex = bytes => [...new Uint8Array(bytes)].map(x => x.toString(16).padStart
 async function digest(token) {
   return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
 }
-async function passwordHash(password, salt) {
+async function passwordHash(password, salt, iterations = 210000) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
   return hex(await crypto.subtle.deriveBits({
     name: "PBKDF2",
     hash: "SHA-256",
     salt: new TextEncoder().encode(salt),
-    iterations: 100000
+    iterations
   }, key, 256));
 }
 
@@ -44,9 +44,32 @@ export async function onRequestPost({ request, env }) {
       .bind(email)
       .first();
 
-    if (!user || !user.password_salt || !user.password_hash ||
-        await passwordHash(password, user.password_salt) !== user.password_hash) {
+    if (!user || !user.password_salt || !user.password_hash) {
       return json({ ok: false, error: "Email or password is incorrect." }, 401);
+    }
+
+    // Existing Zuri accounts were created by two versions of the auth service:
+    // Pages used 100,000 iterations, while the earlier Worker used 210,000.
+    // Accept both so valid existing passwords continue to work.
+    const hash100k = await passwordHash(password, user.password_salt, 100000);
+    let verifiedIterations = hash100k === user.password_hash ? 100000 : 0;
+    if (!verifiedIterations) {
+      const hash210k = await passwordHash(password, user.password_salt, 210000);
+      if (hash210k === user.password_hash) verifiedIterations = 210000;
+    }
+    if (!verifiedIterations) {
+      return json({ ok: false, error: "Email or password is incorrect." }, 401);
+    }
+
+    // Upgrade 100k hashes to the preferred 210k format after a successful
+    // verification. This never changes the user's password.
+    if (verifiedIterations !== 210000) {
+      const upgradedSalt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      const upgradedHash = await passwordHash(password, upgradedSalt, 210000);
+      await getUsersDb(env)
+        .prepare("UPDATE users SET password_hash=?, password_salt=? WHERE id=?")
+        .bind(upgradedHash, upgradedSalt, user.id)
+        .run();
     }
 
     const token = hex(crypto.getRandomValues(new Uint8Array(32)));
