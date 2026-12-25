@@ -65,6 +65,8 @@ export async function onRequestPost({ request, env }) {
     const name = clean(body.name, 120);
     const email = clean(body.email, 254).toLowerCase();
     const password = typeof body.password === "string" ? body.password : "";
+    const accountType = ["client", "transporter"].includes(body.account_type) ? body.account_type : "client";
+    const accountStatus = accountType === "transporter" ? "pending_review" : "active";
 
     stage = "input_validation";
     if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
@@ -92,8 +94,8 @@ export async function onRequestPost({ request, env }) {
     stage = "database_insert";
     try {
       await db.batch([
-        db.prepare("INSERT INTO users (id,name,email,password_hash,password_salt) VALUES (?,?,?,?,?)")
-          .bind(id, name, email, hash, salt),
+        db.prepare("INSERT INTO users (id,name,email,password_hash,password_salt,account_type,status) VALUES (?,?,?,?,?,?,?)")
+          .bind(id, name, email, hash, salt, accountType, accountStatus),
         db.prepare("INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,datetime('now','+7 days'))")
           .bind(tokenHash, id)
       ]);
