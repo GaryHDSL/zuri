@@ -36,6 +36,11 @@
 <div class="field"><label>Licence class / code <span class="required">*</span></label><input name="licence_class" required maxlength="40" placeholder="e.g. EC"></div>
 <div class="field"><label>Passport number (for cross-border trips)</label><input name="passport_number" maxlength="80"></div>
 <div class="field"><label>Cross-border driving experience</label><input name="cross_border_experience" maxlength="180" placeholder="Countries and years of experience"></div>
+<div class="field"><label>Passport expiry date</label><input name="passport_expiry" type="date"></div>
+<div class="field"><label>Driving licence expiry date <span class="required">*</span></label><input name="licence_expiry" type="date" required></div>
+<div class="field"><label>PrDP expiry date (if applicable)</label><input name="prdp_expiry" type="date"></div>
+<div class="field"><label>Medical fitness certificate expiry date</label><input name="medical_expiry" type="date"></div>
+<div class="field"><label>Hazchem certificate expiry date (if applicable)</label><input name="hazchem_expiry" type="date"></div>
 </div></section>
 <section class="panel"><h2>4. SADC route and readiness</h2><div class="grid">
 <div class="field"><label>Usual loading country / origin <span class="required">*</span></label><input name="origin" value="South Africa" required maxlength="120"></div>
@@ -55,7 +60,16 @@
 <label class="check"><input type="checkbox" name="tracker"> Active vehicle tracking and tracker certificate</label>
 <label class="check"><input type="checkbox" name="customs_ready"> Customs / transit-document readiness</label>
 <label class="check"><input type="checkbox" name="hazchem"> Hazchem training and dangerous-goods documents, if applicable</label>
-</div><label>Additional information / document notes</label><textarea name="notes" maxlength="3000" placeholder="List permit expiry dates, insurance cover, special equipment or route restrictions. Do not enter passwords or banking details."></textarea></section>
+</div><div class="grid" style="margin-top:16px">
+<div class="field"><label>Vehicle licence disc expiry</label><input name="vehicle_licence_expiry" type="date"></div>
+<div class="field"><label>Roadworthy / Certificate of Fitness expiry</label><input name="roadworthy_expiry" type="date"></div>
+<div class="field"><label>Cross-border vehicle permit expiry</label><input name="vehicle_permit_expiry" type="date"></div>
+<div class="field"><label>Vehicle insurance expiry</label><input name="vehicle_insurance_expiry" type="date"></div>
+<div class="field"><label>Goods-in-transit insurance expiry</label><input name="git_expiry" type="date"></div>
+<div class="field"><label>Tracker certificate expiry</label><input name="tracker_expiry" type="date"></div>
+<div class="field"><label>Operator permit expiry</label><input name="operator_permit_expiry" type="date"></div>
+</div><p class="hint">Keep the original documents available for Zuri verification and at border crossings. Do not submit expired documents as valid.</p>
+<label>Additional information / document notes</label><textarea name="notes" maxlength="3000" placeholder="List permit expiry dates, insurance cover, special equipment or route restrictions. Do not enter passwords or banking details."></textarea></section>
 <section class="panel"><h2>5. Declaration</h2><label class="check"><input type="checkbox" name="declaration" required> I confirm that the information supplied is accurate and consent to Zuri Logistics Group contacting me to verify the truck, driver and supporting documents. <span class="required">*</span></label><p class="hint">Submitting this form is a registration request, not confirmation that the truck or driver is approved for a specific route or load.</p><div class="actions"><button id="submitButton" type="submit">Submit truck registration</button><a href="/transporter-documents.html">Cancel</a></div><p id="status" role="status" aria-live="polite"></p></section>
 </form>
 </main>
