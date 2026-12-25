@@ -106,12 +106,14 @@ export async function onRequestGet({ request, env }) {
       ]);
     }
 
+    const host = url.hostname;
+    const cookieDomain = host === "zurilogisticsgroup.co.za" || host.endsWith(".zurilogisticsgroup.co.za") ? "; Domain=.zurilogisticsgroup.co.za" : "";
     const response = new Response(null, {
       status: 302,
       headers: {
         location: new URL(env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase() ? "/admin.html" : "/dashboard.html", url.origin).toString(),
         "cache-control": "no-store",
-        "set-cookie": `zuri_session=${sessionToken}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`
+        "set-cookie": `zuri_session=${sessionToken}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800${cookieDomain}`
       }
     });
     response.headers.append("set-cookie", clearOAuth);
