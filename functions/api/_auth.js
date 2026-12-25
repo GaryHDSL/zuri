@@ -19,7 +19,7 @@ export async function getSession(request, env) {
   for (const token of getSessionTokens(request)) {
     const tokenHash = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
     const user = await db.prepare(
-      "SELECT u.id,u.name,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now')"
+      "SELECT u.id,u.name,u.email,u.account_type,u.status FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > datetime('now')"
     ).bind(tokenHash).first();
     if (user) return { user, token, tokenHash };
   }
