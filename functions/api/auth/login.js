@@ -57,6 +57,9 @@ export async function onRequestPost({ request, env }) {
       .bind(tokenHash, user.id)
       .run();
 
+    const host = new URL(request.url).hostname;
+    const cookieDomain = host === "zurilogisticsgroup.co.za" || host.endsWith(".zurilogisticsgroup.co.za") ? "; Domain=.zurilogisticsgroup.co.za" : "";
+
     return json({
       ok: true,
       user: {
@@ -66,7 +69,7 @@ export async function onRequestPost({ request, env }) {
         is_admin: !!env.ADMIN_EMAIL && user.email === env.ADMIN_EMAIL.trim().toLowerCase()
       }
     }, 200, {
-      "set-cookie": `zuri_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800`
+      "set-cookie": `zuri_session=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=604800${cookieDomain}`
     });
   } catch (error) {
     console.error("Zuri login failed", {
