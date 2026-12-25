@@ -68,13 +68,14 @@ export async function onRequestPost({ request, env }) {
   const origin = clean(body.origin, 120);
   const destination = clean(body.destination, 160);
   const licenceExpiry = clean(body.licence_expiry, 10);
+  const passportExpiry = clean(body.passport_expiry, 10);
   const prdpExpiry = clean(body.prdp_expiry, 10);
   const medicalExpiry = clean(body.medical_expiry, 10);
   const dateValid = value => !value || /^\d{4}-\d{2}-\d{2}$/.test(value);
   const today = new Date().toISOString().slice(0, 10);
   if (!registration || !truckType || !company || !contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !phone || !Number.isFinite(capacity) || capacity <= 0 || capacity > 200 ||
-      !driverName || !driverPhone || !licenceNumber || !licenceClass || !origin || !destination || body.prdp !== true || !licenceExpiry || licenceExpiry < today || !prdpExpiry || prdpExpiry < today || !dateValid(licenceExpiry) || !dateValid(prdpExpiry) || !dateValid(medicalExpiry) || body.declaration !== true) {
+      !driverName || !driverPhone || !licenceNumber || !licenceClass || !clean(body.driver_nationality,80) || !clean(body.passport_number,80) || !origin || !destination || body.prdp !== true || body.driver_cross_border_permit !== true || body.vehicle_cross_border_permit !== true || body.roadworthy !== true || !licenceExpiry || licenceExpiry < today || !prdpExpiry || prdpExpiry < today || !passportExpiry || passportExpiry < today || !medicalExpiry || medicalExpiry < today || !dateValid(licenceExpiry) || !dateValid(prdpExpiry) || !dateValid(passportExpiry) || !dateValid(medicalExpiry) || body.declaration !== true) {
     return json({ ok: false, error: "Complete all required transporter, truck, driver, route and declaration fields." }, 422);
   }
 
@@ -90,7 +91,7 @@ export async function onRequestPost({ request, env }) {
     available_from: clean(body.available_from, 20),
     driver_name: driverName, driver_phone: driverPhone, licence_number: licenceNumber,
     licence_class: licenceClass, passport_number: clean(body.passport_number, 80),
-    passport_expiry: clean(body.passport_expiry, 10), licence_expiry: licenceExpiry,
+    driver_nationality: clean(body.driver_nationality, 80), passport_expiry: passportExpiry, licence_expiry: licenceExpiry,
     prdp_expiry: prdpExpiry, medical_expiry: medicalExpiry,
     hazchem_expiry: clean(body.hazchem_expiry, 10),
     vehicle_licence_expiry: clean(body.vehicle_licence_expiry, 10),
