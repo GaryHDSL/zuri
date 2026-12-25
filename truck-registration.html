@@ -34,12 +34,12 @@
 <div class="field"><label>Driver mobile number <span class="required">*</span></label><input name="driver_phone" type="tel" required maxlength="60"></div>
 <div class="field"><label>Driving licence number <span class="required">*</span></label><input name="licence_number" required maxlength="80"></div>
 <div class="field"><label>Licence class / code <span class="required">*</span></label><input name="licence_class" required maxlength="40" placeholder="e.g. EC"></div>
-<div class="field"><label>Passport number (for cross-border trips)</label><input name="passport_number" maxlength="80"></div>
+<div class="field"><label>Nationality <span class="required">*</span></label><input name="driver_nationality" required maxlength="80"></div><div class="field"><label>Passport / accepted cross-border travel document number <span class="required">*</span></label><input name="passport_number" required maxlength="80"></div>
 <div class="field"><label>Cross-border driving experience</label><input name="cross_border_experience" maxlength="180" placeholder="Countries and years of experience"></div>
-<div class="field"><label>Passport expiry date</label><input name="passport_expiry" type="date"></div>
+<div class="field"><label>Passport expiry date</label><input name="passport_expiry" type="date" required></div>
 <div class="field"><label>Driving licence expiry date <span class="required">*</span></label><input name="licence_expiry" type="date" required></div>
 <div class="field"><label>PrDP expiry date (if applicable)</label><input name="prdp_expiry" type="date" required></div>
-<div class="field"><label>Medical fitness certificate expiry date</label><input name="medical_expiry" type="date"></div>
+<div class="field"><label>Medical fitness certificate expiry date</label><input name="medical_expiry" type="date" required></div>
 <div class="field"><label>Hazchem certificate expiry date (if applicable)</label><input name="hazchem_expiry" type="date"></div>
 </div></section>
 <section class="panel"><h2>4. SADC route and readiness</h2><div class="grid">
@@ -47,14 +47,14 @@
 <div class="field"><label>Destination country / delivery point <span class="required">*</span></label><input name="destination" required maxlength="160" placeholder="Country and town"></div>
 <div class="field"><label>Other SADC countries covered</label><input name="countries" maxlength="300" placeholder="e.g. Botswana, Zambia, Zimbabwe"></div>
 </div><h3>Driver documents</h3><div class="checks">
-<label class="check"><input type="checkbox" name="driver_cross_border_permit"> Driver cross-border permit / entry documents, where required</label>
+<label class="check"><input type="checkbox" name="driver_cross_border_permit" required> Required driver entry / work authorisation documents for the selected route (where applicable)</label>
 <label class="check"><input type="checkbox" name="prdp" required> Valid PrDP / professional driving permit (or recognised equivalent) for this vehicle and route</label>
 <label class="check"><input type="checkbox" name="medical_fitness"> Driver medical fitness certificate, where required</label>
 <label class="check"><input type="checkbox" name="yellow_fever"> Yellow fever certificate, where required by route</label>
 </div><h3>Vehicle and operator documents</h3><div class="checks">
-<label class="check"><input type="checkbox" name="vehicle_cross_border_permit"> Vehicle cross-border permits / authority</label>
+<label class="check"><input type="checkbox" name="vehicle_cross_border_permit" required> Required vehicle cross-border permit / authority for the selected route</label>
 <label class="check"><input type="checkbox" name="operator_permit"> Operator / road transport permit, where required</label>
-<label class="check"><input type="checkbox" name="roadworthy"> Current roadworthy / inspection certificate</label>
+<label class="check"><input type="checkbox" name="roadworthy" required> Current roadworthy / Certificate of Fitness</label>
 <label class="check"><input type="checkbox" name="vehicle_insurance"> Vehicle and third-party insurance</label>
 <label class="check"><input type="checkbox" name="git_insurance"> Goods-in-transit (GIT) insurance</label>
 <label class="check"><input type="checkbox" name="tracker"> Active vehicle tracking and tracker certificate</label>
