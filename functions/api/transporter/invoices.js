@@ -27,7 +27,7 @@ export function calculate(payload) {
   const clientEmail = clean(payload.client_email, 254).toLowerCase();
   const currency = clean(payload.currency || "ZAR", 3).toUpperCase();
   const tax = Number(payload.tax ?? 0);
-  if (clientName.length < 2 || (clientEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(clientEmail)) ||
+  if (clientName.length < 2 || (clientEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) ||
       !/^(ZAR|USD|EUR|GBP)$/.test(currency) || !Number.isFinite(tax) || tax < 0 || tax > 1000000000 ||
       !Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 100) return null;
   const items = [];
@@ -83,7 +83,7 @@ export async function onRequestPost({ request, env }) {
   const document = calculate(payload);
   if (!document) return json({ ok: false, error: "Enter a valid client, currency, tax amount and at least one valid line item." }, 422);
   const dueDate = clean(payload.due_date, 10);
-  if (dueDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(dueDate)) return json({ ok: false, error: "Enter a valid invoice due date." }, 422);
+  if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return json({ ok: false, error: "Enter a valid invoice due date." }, 422);
   const id = crypto.randomUUID(), invoiceNumber = number("INV");
   const metadata = { ...document, transporter_id: auth.user.id };
   try {
