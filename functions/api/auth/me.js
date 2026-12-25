@@ -18,7 +18,7 @@ export async function onRequestGet({ request, env }) {
       ...user,
       dashboard_url: !!env.ADMIN_EMAIL && user.email.trim().toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
         ? "/admin.html"
-        : user.account_type === "transporter" ? "/transporter-documents.html" : "/marketplace.html",
+        : user.account_type === "transporter" ? "/public/transporter-documents.html" : "/dashboard.html",
       is_admin: !!env.ADMIN_EMAIL &&
         user.email.trim().toLowerCase() === env.ADMIN_EMAIL.trim().toLowerCase()
     }
