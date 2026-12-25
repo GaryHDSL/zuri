@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
   const licenceExpiry = clean(body.licence_expiry, 10);
   const prdpExpiry = clean(body.prdp_expiry, 10);
   const medicalExpiry = clean(body.medical_expiry, 10);
-  const dateValid = value => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+  const dateValid = value => !value || /^\d{4}-\d{2}-\d{2}$/.test(value);
   const today = new Date().toISOString().slice(0, 10);
   if (!registration || !truckType || !company || !contact || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !phone || !Number.isFinite(capacity) || capacity <= 0 || capacity > 200 ||
