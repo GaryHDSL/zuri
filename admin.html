@@ -27,7 +27,7 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
 .stats{display:flex;gap:12px;margin:19px 0;flex-wrap:wrap}.stat{background:#fff;padding:14px 18px;border:1px solid var(--line);border-radius:11px;min-width:130px;flex:1}.stat span{font-size:12px;color:var(--muted)}.stat b{display:block;font-size:25px;color:var(--navy);margin-top:4px}
 .action{padding:9px 13px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550;cursor:pointer;font-weight:700}.action:hover{background:#f8fafc}
 .tablewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:850px}th,td{text-align:left;padding:13px;border-bottom:1px solid #e9eef3;font-size:13px;vertical-align:top}th{background:#f8fafc;color:#52687d}select{padding:8px;border:1px solid #d6e0e9;border-radius:7px;background:#fff;color:#183550}.empty{padding:30px;text-align:center;color:#687c90}.error{color:#a12d2d;margin:15px 0;min-height:20px}
-.notice{border:1px solid #e8edf2;background:#f8fafc;border-radius:10px;padding:14px;color:#52687d;font-size:13px;line-height:1.6}
+.notice{border:1px solid #e8edf2;background:#f8fafc;border-radius:10px;padding:14px;color:#52687d;font-size:13px;line-height:1.6}\n.account-tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.account-tools input{min-width:220px;flex:1;padding:10px 12px;border:1px solid #d6e0e9;border-radius:8px;font:inherit}.account-tools button[aria-pressed=true]{background:#fff2cc;border-color:#e4b33e;color:#684900}.account-type{display:inline-block;padding:4px 8px;border-radius:99px;background:#edf4fb;color:#214b70;font-size:11px;font-weight:800;text-transform:capitalize}.account-status{display:inline-block;padding:4px 8px;border-radius:99px;background:#eef7ef;color:#28643a;font-size:11px;font-weight:800;text-transform:capitalize}.account-status.pending_review{background:#fff5df;color:#8b5b00}.account-status.suspended{background:#fff0f0;color:#a12d2d}
 @media(max-width:1050px){.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.layout{grid-template-columns:1fr;margin:12px auto}.menu-toggle{display:inline-flex}header{padding:12px 15px}.sidebar{display:none;position:static;height:auto;min-height:0}.sidebar.open{display:block}.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-title{grid-column:1/-1}.panel{padding:18px}}
 @media(max-width:540px){.card-grid,.sidebar nav{grid-template-columns:1fr}.top h1{font-size:24px}header nav a{display:none}.stats{gap:8px}.stat{min-width:calc(50% - 8px)}}
@@ -119,8 +119,12 @@ main{min-width:0}.panel{background:var(--white);border:1px solid var(--line);bor
  <div class="top"><div><div class="eyebrow">Customer management</div><h2 style="margin:0;color:var(--navy)">Customer enquiries</h2><p class="muted">Review and update customer, transport, mining and sourcing enquiries.</p></div><button class="action" id="refresh">Refresh enquiries</button></div>
  <p class="error" id="error" role="alert"></p><div id="sessionRecovery" class="session-recovery" role="status" hidden><span>Your administrator session is missing or expired. Sign in again to unlock the admin workspace.</span><a href="/account.html">Go to sign in</a></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
 </section>
-<section class="panel" id="transporters"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Transporter accounts</h2><p class="muted">Transporter-facing account and document access.</p></div></div><div class="card-grid"><article class="module-card"><h3>Transporter portal</h3><p>Open the transporter account area. Approval and account administration actions are not exposed in this navigation yet.</p><a href="/trans.html">Open transporter portal ↗</a></article><article class="module-card"><h3>Transporter documents</h3><p>Review the document submission area.</p><a href="/transporter-documents.html">Open documents ↗</a></article></div></section>
-<section class="panel" id="clients"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Client accounts</h2></div></div><div class="card-grid"><article class="module-card"><h3>Client account access</h3><p>Open the account sign-in and registration page.</p><a href="/account.html">Open account page ↗</a></article></div></section>
+<section class="panel" id="transporters"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Clients & transporters</h2><p class="muted">Complete directory of registered client and transporter accounts. Admin accounts are excluded.</p></div><button class="action" id="refreshAccounts">Refresh accounts</button></div>
+ <div class="stats" style="margin-top:8px"><div class="stat"><span>All client accounts</span><b id="clientCount">—</b></div><div class="stat"><span>All transporter accounts</span><b id="transporterCount">—</b></div><div class="stat"><span>Directory total</span><b id="directoryTotal">—</b></div></div>
+ <div class="account-tools"><input id="accountSearch" type="search" placeholder="Search name, email or status…" aria-label="Search accounts"><button class="action account-filter" data-filter="all" aria-pressed="true">All accounts</button><button class="action account-filter" data-filter="client" aria-pressed="false">Clients</button><button class="action account-filter" data-filter="transporter" aria-pressed="false">Transporters</button></div>
+ <p class="error" id="accountsError" role="alert"></p><div class="tablewrap"><table style="min-width:720px"><thead><tr><th>Name</th><th>Email</th><th>Account type</th><th>Status</th><th>Registered</th></tr></thead><tbody id="accountRows"><tr><td colspan="5" class="empty">Loading accounts…</td></tr></tbody></table></div>
+</section>
+<section class="panel" id="clients"><div class="section-head"><div><div class="eyebrow">Account tools</div><h2>Account access</h2></div></div><div class="card-grid"><article class="module-card"><h3>Transporter portal</h3><p>Open the transporter-facing portal.</p><a href="/trans.html">Open transporter portal ↗</a></article><article class="module-card"><h3>Client account access</h3><p>Open the account sign-in and registration page.</p><a href="/account.html">Open account page ↗</a></article><article class="module-card"><h3>Transporter documents</h3><p>Open the transporter document submission area.</p><a href="/transporter-documents.html">Open documents ↗</a></article></div></section>
 <section class="panel" id="finance"><div class="section-head"><div><div class="eyebrow">Commercial records</div><h2>Quotations & finance</h2></div></div><div class="card-grid"><article class="module-card"><h3>Quotation requests</h3><p>Open the quotation request page.</p><a href="/quote.html">Open quotations ↗</a></article><article class="module-card"><h3>Invoice & payment administration</h3><p>The finance navigation area is reserved for invoice and payment management. A dedicated admin workflow is not currently connected.</p><span class="status-note">Management tools not connected</span></article></div></section>
 <section class="panel" id="documents"><div class="section-head"><div><div class="eyebrow">Records</div><h2>Documents</h2></div></div><div class="card-grid"><article class="module-card"><h3>Transporter documents</h3><p>Open the transporter document submission area.</p><a href="/transporter-documents.html">Open documents ↗</a></article></div></section>
 <section class="panel" id="communications"><div class="section-head"><div><div class="eyebrow">Customer communication</div><h2>Messages & notifications</h2></div></div><div class="card-grid"><article class="module-card"><h3>Contact page</h3><p>View the public contact information and enquiry form.</p><a href="/contact.html">Open contact page ↗</a></article><article class="module-card"><h3>Messages & notifications</h3><p>A dedicated admin inbox and notification manager is not currently connected.</p><span class="status-note">Management tools not connected</span></article></div></section>
@@ -178,6 +182,35 @@ document.getElementById('menuToggle').addEventListener('click',()=>{const sideba
 document.querySelectorAll('.side-link').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));a.classList.add('active');if(window.matchMedia('(max-width:800px)').matches)document.getElementById('adminSidebar').classList.remove('open');}));
 load();
 
+let allAccounts=[],accountFilter='all';
+function renderAccounts(){
+ const q=(document.getElementById('accountSearch')?.value||'').trim().toLowerCase();
+ const visible=allAccounts.filter(u=>(accountFilter==='all'||u.account_type===accountFilter)&&[u.name,u.email,u.status,u.account_type].join(' ').toLowerCase().includes(q));
+ const body=document.getElementById('accountRows');
+ body.innerHTML=visible.length?visible.map(u=>'<tr><td><b>'+esc(u.name||'Name not provided')+'</b></td><td><a href="mailto:'+esc(u.email)+'">'+esc(u.email)+'</a></td><td><span class="account-type">'+esc(u.account_type)+'</span></td><td><span class="account-status '+esc(u.status)+'">'+esc(String(u.status).replaceAll('_',' '))+'</span></td><td>'+esc(u.created_at?new Date(u.created_at).toLocaleDateString():'—')+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">No matching accounts found.</td></tr>';
+}
+async function loadAccounts(){
+ const errorBox=document.getElementById('accountsError'),body=document.getElementById('accountRows');
+ errorBox.textContent='';body.innerHTML='<tr><td colspan="5" class="empty">Loading accounts…</td></tr>';
+ try{
+  const response=await fetch('/api/admin/accounts',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||'Unable to load account directory.');
+  const clients=data.clients||[],transporters=data.transporters||[];
+  allAccounts=[...clients,...transporters].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  document.getElementById('clientCount').textContent=clients.length.toLocaleString();
+  document.getElementById('transporterCount').textContent=transporters.length.toLocaleString();
+  document.getElementById('directoryTotal').textContent=allAccounts.length.toLocaleString();
+  renderAccounts();
+ }catch(e){errorBox.textContent=e.message;body.innerHTML='<tr><td colspan="5" class="empty">Account directory could not be loaded.</td></tr>';}
+}
+document.getElementById('refreshAccounts').addEventListener('click',loadAccounts);
+document.getElementById('accountSearch').addEventListener('input',renderAccounts);
+document.querySelectorAll('.account-filter').forEach(button=>button.addEventListener('click',()=>{
+ accountFilter=button.dataset.filter;
+ document.querySelectorAll('.account-filter').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ renderAccounts();
+}));
 const navSearch=document.getElementById('adminNavSearch');
 navSearch.addEventListener('input',()=>{const q=navSearch.value.trim().toLowerCase();document.querySelectorAll('#adminSidebar .side-link').forEach(link=>{link.hidden=!!q&&!link.textContent.toLowerCase().includes(q);});document.querySelectorAll('#adminSidebar .side-title').forEach(title=>{if(title.htmlFor==='adminNavSearch')return;let node=title.nextElementSibling,visible=false;while(node&&!node.classList.contains('side-title')){if(node.classList.contains('side-link')&&!node.hidden)visible=true;node=node.nextElementSibling;}title.hidden=!!q&&!visible;});});
 const sections=[...document.querySelectorAll('main .panel[id]')];
