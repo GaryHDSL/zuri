@@ -65,15 +65,15 @@ export async function onRequestPost({ request, env }) {
     const name = clean(body.name, 120);
     const email = clean(body.email, 254).toLowerCase();
     const password = typeof body.password === "string" ? body.password : "";
-    const accountType = ["client", "transporter"].includes(body.account_type) ? body.account_type : "client";
+    const accountType = ["client", "transporter"].includes(body.account_type) ? body.account_type : "";
     const accountStatus = accountType === "transporter" ? "pending_review" : "active";
 
     stage = "input_validation";
     if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-        password.length < 12 || password.length > 200) {
+        !accountType || password.length < 12 || password.length > 200) {
       return json({
         ok: false,
-        error: "Enter your name, a valid email and a password of at least 12 characters.",
+        error: "Choose Client or Transporter, enter your name and a valid email, and use a password of at least 12 characters.",
         reference: requestId
       }, 400);
     }
