@@ -27,7 +27,7 @@ export function calculate(payload) {
   const clientEmail = clean(payload.client_email, 254).toLowerCase();
   const currency = clean(payload.currency || "ZAR", 3).toUpperCase();
   const tax = Number(payload.tax ?? 0);
-  if (clientName.length < 2 || (clientEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(clientEmail)) ||
+  if (clientName.length < 2 || (clientEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) ||
       !/^(ZAR|USD|EUR|GBP)$/.test(currency) || !Number.isFinite(tax) || tax < 0 || tax > 1000000000 ||
       !Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 100) return null;
   const items = [];
