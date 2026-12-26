@@ -1,24 +1,21 @@
-# Marketing Intelligence API
+# Zuri & KIN Marketing Intelligence — Cloudflare Python Worker
 
-A small Python/FastAPI service used by the Zuri and KIN marketing workspaces for deterministic lead classification, evidence-based scoring and normalized deduplication keys.
+This service runs directly on Cloudflare Workers using the Python Workers runtime. It does not use Railway or any external application host.
 
-## Run locally
-```bash
-python -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-export MARKETING_INTELLIGENCE_TOKEN="replace-with-a-long-random-secret"
-uvicorn main:app --reload
+## Runtime
+- Python Worker (Cloudflare Workers / Pyodide)
+- Internal endpoints: `GET /health`, `POST /v1/analyze`, and `POST /v1/dedupe-key`
+- Authentication: `X-Internal-Token` secret, configured on the Worker and as a protected secret in each Pages project.
+- The Zuri and KIN Pages Functions continue to own their respective D1 marketing databases. This Worker returns analysis only; the site APIs store the results in their isolated D1 tables.
+
+## Deploy
+This folder is a standalone Wrangler Python Worker project. With Python, uv, and Node installed:
+```powershell
+cd marketing-intelligence
+uvx --from workers-py pywrangler dev
+uvx --from workers-py pywrangler deploy
 ```
 
-## Endpoints
-- `GET /health` — liveness only.
-- `POST /v1/analyze` — authenticated classification and scoring.
-- `POST /v1/dedupe-key` — authenticated normalized company/domain key.
+Configure the Worker secret named `MARKETING_INTELLIGENCE_TOKEN` in Cloudflare. Set the same secret and the Worker URL as `MARKETING_INTELLIGENCE_TOKEN` and `MARKETING_INTELLIGENCE_URL` in both Zuri and KIN Pages preview and production environments.
 
-Send `X-Internal-Token` with both POST endpoints. Set `MARKETING_INTELLIGENCE_TOKEN` as a Railway secret. Do not expose this service token to browser JavaScript; call it from a protected server-side function.
-
-Scores are transparent heuristics, not proof of company legitimacy or consent. Verify all source evidence manually. Never automatically contact leads. Keep POPIA purpose limitation, opt-outs and human approval in place.
-
-## Railway
-Create a separate Railway service from this repository, set the root directory to `/marketing-intelligence`, and deploy with the included Procfile. Add a strong `MARKETING_INTELLIGENCE_TOKEN` secret. The service has not yet been deployed or connected to either website.
+Scoring is transparent heuristic prioritisation, not proof of business legitimacy, consent, buying intent, or ad performance. Verify sources and legal basis before contact. All outreach and ad publication remain subject to human approval. Apply POPIA purpose limitation, data minimisation, retention and opt-out controls.
