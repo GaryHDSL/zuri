@@ -19,7 +19,11 @@ export async function onRequestPatch({ request, env }) {
   if (!id || !["new","in_progress","completed","archived"].includes(status)) return json({ ok: false, error: "Invalid enquiry update." }, 400);
   const logisticsDb = getLogisticsDb(env);
   if (!logisticsDb) return json({ ok: false, error: "Logistics database is not configured." }, 503);
-  const result = await logisticsDb.prepare("UPDATE enquiries SET status=? WHERE id=?").bind(status,id).run();
-  if (!result.meta?.changes) return json({ ok: false, error: "Enquiry not found." }, 404);
-  return json({ ok: true });
+  try {
+    const result = await logisticsDb.prepare("UPDATE enquiries SET status=? WHERE id=?").bind(status,id).run();
+    if (!result.meta?.changes) return json({ ok: false, error: "Enquiry not found or status unchanged." }, 404);
+    return json({ ok: true, id, status });
+  } catch {
+    return json({ ok: false, error: "The enquiry status could not be saved. Please refresh and try again." }, 500);
+  }
 }
