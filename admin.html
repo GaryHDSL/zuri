@@ -192,11 +192,33 @@ async function load(){
   const r=await fetch('/api/admin/enquiries',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}}),d=await r.json();
   if(!r.ok)throw new Error(d.error||'Unable to load enquiries');
   const items=d.enquiries||[];
+  const duplicateKey=x=>[x.name,x.email,x.phone,x.form_type,x.service,x.details].map(v=>String(v||'').trim().toLowerCase().replace(/\\s+/g,' ')).join('|');
+  const duplicateCounts=new Map();
+  items.forEach(x=>{const key=duplicateKey(x);duplicateCounts.set(key,(duplicateCounts.get(key)||0)+1);});
   document.getElementById('total').textContent=items.length;
   document.getElementById('newCount').textContent=items.filter(x=>x.status==='new').length;
   document.getElementById('progressCount').textContent=items.filter(x=>x.status==='in_progress').length;
-  rows.innerHTML=items.length?items.map(x=>'<tr><td>'+esc(x.created_at)+'</td><td><b>'+esc(x.name)+'</b><br>'+esc(x.company)+'</td><td><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a><br>'+esc(x.phone)+'</td><td>'+esc(x.form_type)+'<br>'+esc(x.service)+'</td><td>'+esc(x.details)+'</td><td><select data-id="'+esc(x.id)+'"><option value="new" '+(x.status==='new'?'selected':'')+'>New</option><option value="in_progress" '+(x.status==='in_progress'?'selected':'')+'>In progress</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Completed</option><option value="archived" '+(x.status==='archived'?'selected':'')+'>Archived</option></select></td></tr>').join(''):'<tr><td colspan="6" class="empty">No enquiries have been received yet.</td></tr>';
-  rows.querySelectorAll('select').forEach(s=>s.addEventListener('change',async()=>{const update=await fetch('/api/admin/enquiries',{method:'PATCH',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.dataset.id,status:s.value})});if(!update.ok){error.textContent='Could not update enquiry status.';load();}}));
+  const duplicateTotal=[...duplicateCounts.values()].filter(n=>n>1).reduce((sum,n)=>sum+n,0);
+  rows.innerHTML=items.length?items.map(x=>{
+   const count=duplicateCounts.get(duplicateKey(x))||1;
+   const duplicate=count>1?'<br><small style="display:inline-block;margin-top:5px;padding:3px 7px;border-radius:5px;background:#fff4d8;color:#805900;font-weight:700">Possible duplicate · '+count+' matching records</small>':'';
+   return '<tr><td>'+esc(x.created_at)+'</td><td><b>'+esc(x.name)+'</b><br>'+esc(x.company)+duplicate+'</td><td><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a><br>'+esc(x.phone)+'</td><td>'+esc(x.form_type)+'<br>'+esc(x.service)+'</td><td>'+esc(x.details)+'</td><td><select data-id="'+esc(x.id)+'" data-original="'+esc(x.status||'new')+'" aria-label="Update status for '+esc(x.name)+'"><option value="new" '+(x.status==='new'?'selected':'')+'>New</option><option value="in_progress" '+(x.status==='in_progress'?'selected':'')+'>In progress</option><option value="completed" '+(x.status==='completed'?'selected':'')+'>Completed</option><option value="archived" '+(x.status==='archived'?'selected':'')+'>Archived</option></select><small data-save-state style="display:block;margin-top:5px;color:#687d91" role="status"></small></td></tr>';
+  }).join(''):'<tr><td colspan="6" class="empty">No enquiries have been received yet.</td></tr>';
+  if(duplicateTotal)error.textContent='Review note: '+duplicateTotal+' records are part of possible duplicate groups. They have been kept intact; check them before archiving or deleting anything.';
+  rows.querySelectorAll('select[data-id]').forEach(select=>select.addEventListener('change',async()=>{
+   const previous=select.dataset.original||'new',next=select.value,state=select.parentElement.querySelector('[data-save-state]');
+   select.disabled=true;state.textContent='Saving…';state.style.color='#687d91';error.textContent='';
+   try{
+    const update=await fetch('/api/admin/enquiries',{method:'PATCH',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({id:select.dataset.id,status:next})});
+    const result=await update.json().catch(()=>({}));
+    if(!update.ok||!result.ok)throw new Error(result.error||'Could not save this enquiry status.');
+    select.dataset.original=next;state.textContent='Saved';state.style.color='#247044';
+    document.getElementById('newCount').textContent=[...rows.querySelectorAll('select')].filter(s=>s.value==='new').length;
+    document.getElementById('progressCount').textContent=[...rows.querySelectorAll('select')].filter(s=>s.value==='in_progress').length;
+   }catch(updateError){
+    select.value=previous;state.textContent='Not saved';state.style.color='#a12d2d';error.textContent=updateError.message;
+   }finally{select.disabled=false;}
+  }));
  }catch(e){error.textContent=e.message;rows.innerHTML='<tr><td colspan="6" class="empty">Enquiries could not be loaded.</td></tr>';}
 }
 document.getElementById('refresh').addEventListener('click',load);
