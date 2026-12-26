@@ -28,6 +28,12 @@ button:disabled{opacity:.65;cursor:wait}
 .load-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.load-field{display:block;min-width:0;color:#40566b;font-size:12px;font-weight:750}.load-field small{display:block;margin-top:4px;color:#8191a0;font-size:10px;font-weight:500;line-height:1.4}.load-field input,.load-field select,.load-field textarea{display:block;width:100%;margin:7px 0 0;padding:11px 12px;border:1px solid #d7e1e9;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}.load-field input,.load-field select{min-height:43px}.load-field textarea{resize:vertical;min-height:82px;line-height:1.5}.load-field input:focus,.load-field select:focus,.load-field textarea:focus{border-color:#4b83a9;box-shadow:0 0 0 3px #24628c18}.load-field input::placeholder,.load-field textarea::placeholder{color:#a0acb7;font-weight:450}.load-field.full{grid-column:1/-1}
 .load-submitbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:17px;border-top:1px solid var(--line)}.load-submitbar p{margin:0;max-width:460px;color:var(--muted);font-size:11px;line-height:1.5}.load-submitbar .primary{min-width:230px;cursor:pointer}.load-status{margin-top:15px;padding:12px 14px;border:1px solid #e0e8ee;border-radius:9px;background:#f8fafc;color:#526a7d;font-size:12px;line-height:1.5}.load-status:empty{display:none}.load-status.error{border-color:#f0c7c7;background:#fff8f8;color:#8c3030}.load-status.success{border-color:#cfe5d8;background:#f4fbf6;color:#286341}
 @media(max-width:640px){.load-grid{grid-template-columns:1fr;gap:12px}.load-field.full{grid-column:auto}.load-submitbar{align-items:stretch;flex-direction:column}.load-submitbar .primary{width:100%;min-width:0}.load-section{padding:16px 0}.activity{padding:17px}}
+
+/* China to SADC container logistics feature */
+.china-sadc{position:relative;overflow:hidden;margin:18px 0 27px;padding:25px 27px;border-radius:15px;background:linear-gradient(115deg,#fff8e7,#fff 68%);border:1px solid #f0dfb4;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px}
+.china-sadc:after{content:"";position:absolute;width:190px;height:190px;border:24px solid #e7bd5b20;border-radius:50%;right:145px;top:-105px;pointer-events:none}
+.china-sadc .eyebrow{color:#9a6b08;margin-bottom:7px}.china-sadc h2{margin:0;color:var(--navy-deep);font-size:21px;letter-spacing:-.025em}.china-sadc p{margin:8px 0 0;color:#5f6f7e;font-size:12px;line-height:1.7;max-width:760px}.china-sadc .china-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.china-sadc .china-points span{background:#fff;border:1px solid #eadcb9;border-radius:20px;padding:6px 9px;color:#70541b;font-size:10px;font-weight:750}.china-sadc .china-cta{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;min-width:180px}.china-sadc .china-cta a{width:100%;text-align:center}.china-sadc .china-cta small{text-align:center;color:#8a7b5e;font-size:10px;line-height:1.4}
+@media(max-width:700px){.china-sadc{grid-template-columns:1fr;padding:21px}.china-sadc .china-cta{min-width:0}.china-sadc h2{font-size:19px}}
 </style>
 </head>
 <body>
@@ -44,6 +50,16 @@ button:disabled{opacity:.65;cursor:wait}
  <section class="welcome" aria-labelledby="welcomeTitle">
   <div><p class="eyebrow">YOUR CLIENT PORTAL</p><h1 id="welcomeTitle">Welcome to Zuri.</h1><p class="welcome-copy" id="welcomeText">Checking your account…</p></div>
   <a class="primary" href="/contact.html">Send an enquiry <span aria-hidden="true">&nbsp;→</span></a>
+ </section>
+
+ <section class="china-sadc" aria-labelledby="chinaSadcTitle">
+  <div>
+   <p class="eyebrow">CHINA → SOUTHERN AFRICA</p>
+   <h2 id="chinaSadcTitle">Shipping containers from China to SADC countries?</h2>
+   <p>Let Zuri help coordinate your container logistics from China to your destination in Southern Africa. Tell us the cargo, container size and destination so our team can review the route and prepare a tailored shipping and delivery quotation.</p>
+   <div class="china-points" aria-label="Information to include"><span>20ft / 40ft containers</span><span>Port-to-port or onward delivery enquiry</span><span>Import & cross-border coordination</span><span>SADC destinations</span></div>
+  </div>
+  <div class="china-cta"><a class="primary" href="/contact.html?subject=China%20to%20SADC%20container%20shipping%20enquiry">Request container quotation&nbsp; →</a><a class="primary" style="background:#fff;border:1px solid #e4d4aa" href="/quote.html">Request a logistics quote</a><small>Quote depends on cargo, route, container size and shipment details.</small></div>
  </section>
  <div class="section-head"><div><h2>Quick actions</h2><p>Everything you need to get your logistics moving.</p></div></div>
  <section class="actions" aria-label="Client quick actions">
