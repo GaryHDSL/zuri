@@ -1,46 +1,19 @@
-from __future__ import annotations
-
-import os
+from workers import WorkerEntrypoint, Response
+import hmac
 import re
-import secrets
-from typing import Literal
 from urllib.parse import urlparse
 
-from fastapi import FastAPI, Header, HTTPException
-from pydantic import BaseModel, Field, EmailStr
+FREE_EMAILS = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com"}
 
-app = FastAPI(title="Zuri & KIN Marketing Intelligence", version="1.0.0")
-
-class LeadInput(BaseModel):
-    company_name: str = Field(min_length=2, max_length=180)
-    website: str | None = Field(default=None, max_length=500)
-    email: str | None = Field(default=None, max_length=254)
-    phone: str | None = Field(default=None, max_length=40)
-    industry: str | None = Field(default=None, max_length=100)
-    city: str | None = Field(default=None, max_length=100)
-    source_url: str | None = Field(default=None, max_length=1000)
-    brand: Literal["zuri", "kin"]
-    evidence: list[str] = Field(default_factory=list, max_length=20)
-
-class AnalyzeResponse(BaseModel):
-    normalized_company: str
-    domain: str | None
-    email_domain: str | None
-    suggested_industry: str
-    score: int
-    confidence: float
-    reasons: list[str]
-    review_required: bool = True
-
-def normalize_company(value: str) -> str:
-    value = value.casefold().strip()
-    value = re.sub(r"\b(pty|ltd|limited|inc|llc|cc|group|holdings)\b", " ", value)
+def normalize_company(value):
+    value = str(value or "").casefold().strip()
+    value = re.sub(r"\\b(pty|ltd|limited|inc|llc|cc|group|holdings)\\b", " ", value)
     return re.sub(r"[^a-z0-9]+", " ", value).strip()
 
-def safe_domain(value: str | None) -> str | None:
+def safe_domain(value):
     if not value:
         return None
-    candidate = value.strip()
+    candidate = str(value).strip()
     if "@" in candidate and "://" not in candidate:
         candidate = candidate.split("@", 1)[1]
     if "://" not in candidate:
@@ -55,75 +28,99 @@ def safe_domain(value: str | None) -> str | None:
     except ValueError:
         return None
 
-def classify(text: str, brand: str) -> tuple[str, int, list[str]]:
+def classify(text, brand):
     value = text.casefold()
-    zuri_terms = {
-        "logistics": ["logistics", "freight", "transport", "haulage", "shipping", "container", "warehousing", "mining"],
-        "mining": ["mine", "mining", "minerals", "quarry", "chrome", "coal"],
-        "fleet": ["fleet", "trucking", "truck", "trailer", "superlink", "tautliner"],
+    groups = {
+        "zuri": {
+            "logistics": ["logistics", "freight", "transport", "haulage", "shipping", "container", "warehousing", "mining"],
+            "mining": ["mine", "mining", "minerals", "quarry", "chrome", "coal"],
+            "fleet": ["fleet", "trucking", "truck", "trailer", "superlink", "tautliner"],
+        },
+        "kin": {
+            "property": ["property", "real estate", "estate agency", "estate agent", "realtor", "landlord", "letting"],
+            "development": ["developer", "construction", "housing", "development", "building contractor"],
+            "land": ["land", "farmland", "agriculture", "farm", "plot"],
+        },
     }
-    kin_terms = {
-        "property": ["property", "real estate", "estate agency", "estate agent", "realtor", "landlord", "letting"],
-        "development": ["developer", "construction", "housing", "development", "building contractor"],
-        "land": ["land", "farmland", "agriculture", "farm", "plot"],
-    }
-    categories = zuri_terms if brand == "zuri" else kin_terms
-    hits = [(category, sum(1 for term in terms if term in value)) for category, terms in categories.items()]
+    categories = groups.get(brand, groups["zuri"])
+    hits = [(name, sum(1 for term in terms if term in value)) for name, terms in categories.items()]
     category, count = max(hits, key=lambda item: item[1])
     if count:
         return category, min(35, count * 12), [f"Matched {count} relevant {category} indicator(s)."]
-    return ("general", 0, ["No clear industry match; manual review is required."])
+    return "general", 0, ["No clear industry match; manual review is required."]
 
-def analyse(data: LeadInput) -> AnalyzeResponse:
-    website_domain = safe_domain(data.website)
-    email_domain = safe_domain(data.email)
-    suggested, industry_points, reasons = classify(
-        " ".join([data.company_name, data.industry or "", data.website or "", *data.evidence]),
-        data.brand,
-    )
-    score = 20 + industry_points
-    if website_domain:
+def analyse(data):
+    company = str(data.get("company_name") or "").strip()
+    brand = data.get("brand")
+    if len(company) < 2 or len(company) > 180 or brand not in ("zuri", "kin"):
+        raise ValueError("A valid company_name and brand (zuri or kin) are required.")
+    website = str(data.get("website") or "")[:500]
+    email = str(data.get("email") or "")[:254]
+    phone = str(data.get("phone") or "")[:40]
+    industry = str(data.get("industry") or "")[:100]
+    city = str(data.get("city") or "")[:100]
+    source_url = str(data.get("source_url") or "")[:1000]
+    evidence = data.get("evidence") or []
+    if not isinstance(evidence, list):
+        evidence = []
+    evidence = [str(item)[:300] for item in evidence[:20]]
+    domain = safe_domain(website)
+    email_domain = safe_domain(email)
+    suggested, points, reasons = classify(" ".join([company, industry, website, *evidence]), brand)
+    score = 20 + points
+    if domain:
         score += 15
         reasons.append("A business website was supplied.")
-    if email_domain and email_domain not in {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com"}:
+    if email_domain and email_domain not in FREE_EMAILS:
         score += 15
         reasons.append("A non-free email domain was supplied.")
-    if data.phone:
+    if phone:
         score += 5
         reasons.append("A public business phone number was supplied.")
-    if data.source_url and safe_domain(data.source_url):
+    if source_url and safe_domain(source_url):
         score += 10
         reasons.append("A source URL was supplied for verification.")
-    if data.city:
+    if city:
         score += 5
         reasons.append("A business location was supplied.")
     score = max(0, min(100, score))
     confidence = min(0.95, 0.35 + (len(reasons) - 1) * 0.1)
-    return AnalyzeResponse(
-        normalized_company=normalize_company(data.company_name),
-        domain=website_domain,
-        email_domain=email_domain,
-        suggested_industry=suggested,
-        score=score,
-        confidence=round(confidence, 2),
-        reasons=reasons,
-    )
+    return {
+        "normalized_company": normalize_company(company),
+        "domain": domain,
+        "email_domain": email_domain,
+        "suggested_industry": suggested,
+        "score": score,
+        "confidence": round(confidence, 2),
+        "reasons": reasons,
+        "review_required": True,
+    }
 
-def authorize(token: str | None) -> None:
-    expected = os.getenv("MARKETING_INTELLIGENCE_TOKEN", "")
-    if not expected or not token or not secrets.compare_digest(token, expected):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
-@app.get("/health")
-def health():
-    return {"ok": True, "service": "marketing-intelligence", "version": "1.0.0"}
-
-@app.post("/v1/analyze", response_model=AnalyzeResponse)
-def analyze_lead(payload: LeadInput, x_internal_token: str | None = Header(default=None)):
-    authorize(x_internal_token)
-    return analyse(payload)
-
-@app.post("/v1/dedupe-key")
-def dedupe_key(payload: LeadInput, x_internal_token: str | None = Header(default=None)):
-    authorize(x_internal_token)
-    return {"normalized_company": normalize_company(payload.company_name), "domain": safe_domain(payload.website) or safe_domain(payload.email)}
+class Default(WorkerEntrypoint):
+    async def fetch(self, request):
+        path = request.url.split("?", 1)[0].rstrip("/")
+        if request.method == "GET" and path.endswith("/health"):
+            return Response.json({"ok": True, "service": "marketing-intelligence", "runtime": "cloudflare-python-workers", "version": "2.0.0"})
+        if request.method != "POST" or path.rsplit("/", 1)[-1] not in ("analyze", "dedupe-key"):
+            return Response.json({"ok": False, "error": "Not found"}, status=404)
+        expected = getattr(self.env, "MARKETING_INTELLIGENCE_TOKEN", "")
+        supplied = request.headers.get("x-internal-token", "")
+        if not expected or not supplied or not hmac.compare_digest(str(expected), str(supplied)):
+            return Response.json({"ok": False, "error": "Unauthorized"}, status=401)
+        try:
+            data = await request.json()
+            if not isinstance(data, dict):
+                raise ValueError("A JSON object is required.")
+            if path.endswith("/dedupe-key"):
+                company = str(data.get("company_name") or "").strip()
+                if len(company) < 2 or len(company) > 180:
+                    raise ValueError("A valid company_name is required.")
+                return Response.json({
+                    "normalized_company": normalize_company(company),
+                    "domain": safe_domain(data.get("website")) or safe_domain(data.get("email")),
+                })
+            return Response.json(analyse(data))
+        except ValueError as error:
+            return Response.json({"ok": False, "error": str(error)}, status=400)
+        except Exception:
+            return Response.json({"ok": False, "error": "Invalid request."}, status=400)
