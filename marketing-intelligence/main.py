@@ -7,7 +7,7 @@ FREE_EMAILS = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com"}
 
 def normalize_company(value):
     value = str(value or "").casefold().strip()
-    value = re.sub(r"\b(pty|ltd|limited|inc|llc|cc|group|holdings)\\b", " ", value)
+    value = re.sub(r"\b(pty|ltd|limited|inc|llc|cc|group|holdings)\b", " ", value)
     return re.sub(r"[^a-z0-9]+", " ", value).strip()
 
 def safe_domain(value):
