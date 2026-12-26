@@ -44,3 +44,8 @@ database_id = "565536a2-f922-471a-816d-e8a4c6abb2b0"
 [vars]
 ADMIN_EMAIL = "susugorger@gmail.com"
 GOOGLE_CLIENT_ID = "591418122031-56t8j9nsujro3abdcv07qlota9dvld32.apps.googleusercontent.com"
+
+# Private object storage for uploaded customer and transporter documents.
+[[r2_buckets]]
+binding = "DOCUMENTS_BUCKET"
+bucket_name = "nova8i"
