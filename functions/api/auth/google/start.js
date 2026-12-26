@@ -1,3 +1,5 @@
+import { getUsersDb } from "../../_db.js";
+
 const APP_ORIGIN = "https://zurilogisticsgroup.co.za";
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 
@@ -7,8 +9,15 @@ export async function onRequestGet({ request, env }) {
   if (requestUrl.origin !== APP_ORIGIN) {
     return Response.redirect(new URL("/api/auth/google/start", APP_ORIGIN).toString(), 302);
   }
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-    return Response.redirect(new URL("/account?google_error=unavailable", APP_ORIGIN).toString(), 302);
+  if (!env.GOOGLE_CLIENT_ID) {
+    return Response.redirect(new URL("/account?google_error=google_client_id_missing", APP_ORIGIN).toString(), 302);
+  }
+  if (!env.GOOGLE_CLIENT_SECRET) {
+    return Response.redirect(new URL("/account?google_error=google_client_secret_missing", APP_ORIGIN).toString(), 302);
+  }
+  if (!getUsersDb(env)) {
+    console.error("Zuri Google OAuth unavailable: zuri_users binding is missing");
+    return Response.redirect(new URL("/account?google_error=google_database_binding_missing", APP_ORIGIN).toString(), 302);
   }
 
   const redirectUri = new URL("/api/auth/google/callback", APP_ORIGIN).toString();
