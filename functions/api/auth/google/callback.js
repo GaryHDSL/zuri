@@ -24,8 +24,12 @@ export async function onRequestGet({ request, env }) {
     response.headers.append("set-cookie", clearOAuth);
     return response;
   };
-  if (!getUsersDb(env)) return fail("unavailable");
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return fail("unavailable");
+  if (!getUsersDb(env)) {
+    console.error("Zuri Google OAuth callback unavailable: zuri_users binding is missing");
+    return fail("google_database_binding_missing");
+  }
+  if (!env.GOOGLE_CLIENT_ID) return fail("google_client_id_missing");
+  if (!env.GOOGLE_CLIENT_SECRET) return fail("google_client_secret_missing");
 
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
