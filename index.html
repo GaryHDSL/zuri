@@ -161,22 +161,70 @@ h1{color:#fff!important}
 <script>
 (function(){
  const pages=[
-  {terms:["service","services","transport","freight","container","logistics"],title:"Transport & Logistics Services",url:"service.html",icon:"fa-truck"},
-  {terms:["mine","mining","cobalt","copper","mineral"],title:"Mining Logistics",url:"mining.html",icon:"fa-industry"},
-  {terms:["fleet","truck","vehicle","rental","superlink","tautliner","flatbed"],title:"Fleet Solutions",url:"fleet.html",icon:"fa-truck-fast"},
-  {terms:["repair","maintenance","ecu","diagnostic","engine","gearbox","battery"],title:"Truck Repairs & ECU Diagnostics",url:"repairs.html",icon:"fa-screwdriver-wrench"},
-  {terms:["source","sourcing","procurement","parts","equipment","supplier"],title:"Sourcing & Procurement",url:"sourcing.html",icon:"fa-boxes-stacked"},
-  {terms:["news","updates","article"],title:"Latest News",url:"news.html",icon:"fa-newspaper"},
-  {terms:["contact","quote","quotation","enquiry","whatsapp"],title:"Contact Zuri Logistics",url:"contact.html",icon:"fa-envelope"}
+  {terms:["service","services","transport","freight","container","logistics","shipping","haulage","road freight","cross border","sadc","regional transport","delivery"],title:"Transport & Logistics Services",url:"service.html",icon:"fa-truck"},
+  {terms:["mine","mining","cobalt","copper","mineral","ore","bulk","mine site","mining transport"],title:"Mining Logistics",url:"mining.html",icon:"fa-industry"},
+  {terms:["fleet","truck","trucks","vehicle","rental","superlink","tautliner","flatbed","load","loading","offloading","available loads","truck for loading","transport capacity"],title:"Fleet Solutions & Available Trucks",url:"fleet.html",icon:"fa-truck-fast"},
+  {terms:["repair","repairs","maintenance","ecu","diagnostic","engine","gearbox","battery","breakdown","mechanic","truck repair"],title:"Truck Repairs & ECU Diagnostics",url:"repairs.html",icon:"fa-screwdriver-wrench"},
+  {terms:["source","sourcing","procurement","parts","equipment","supplier","buy","sell","marketplace","spares","tyres","mining equipment"],title:"Sourcing & Procurement",url:"sourcing.html",icon:"fa-boxes-stacked"},
+  {terms:["news","updates","article","farming","agriculture","commodity","mineral prices"],title:"Latest News",url:"news.html",icon:"fa-newspaper"},
+  {terms:["contact","quote","quotation","enquiry","whatsapp","call","email","pricing","request a quote"],title:"Contact Zuri Logistics",url:"contact.html",icon:"fa-envelope"}
  ];
  const form=document.getElementById("zuriSearchForm"),input=document.getElementById("zuriSearchInput"),panel=document.getElementById("zuriSearchSuggestions");
  if(!form||!input||!panel)return;
- function matches(q){q=q.toLowerCase().trim();if(!q)return pages.slice(0,5);return pages.filter(p=>p.terms.some(t=>t.includes(q)||q.includes(t))).slice(0,5)}
- function render(){const found=matches(input.value);panel.innerHTML="";found.forEach(p=>{const a=document.createElement("a");a.href=p.url;const i=document.createElement("i");i.className="fa "+p.icon;const span=document.createElement("span");span.textContent=p.title;a.append(i,span);panel.appendChild(a)});panel.classList.toggle("open",document.activeElement===input&&found.length>0)}
- input.addEventListener("focus",render);input.addEventListener("input",render);
- input.addEventListener("keydown",e=>{if(e.key==="Escape")panel.classList.remove("open")});
- form.addEventListener("submit",e=>{e.preventDefault();const found=matches(input.value);if(found.length)location.href=found[0].url;else location.href="contact.html"});
- document.addEventListener("click",e=>{if(!form.contains(e.target))panel.classList.remove("open")});
+ const normalise=value=>String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ function score(page,query){
+  const q=normalise(query),terms=page.terms.map(normalise),tokens=q.split(/\\s+/).filter(Boolean);
+  if(!q)return 1;
+  let best=0;
+  for(const term of terms){
+   if(term===q)best=Math.max(best,100);
+   else if(term.includes(q))best=Math.max(best,85);
+   else if(q.includes(term))best=Math.max(best,75);
+   const termTokens=term.split(" ");
+   const overlap=tokens.filter(token=>termTokens.some(word=>word===token||word.startsWith(token)||token.startsWith(word))).length;
+   if(overlap)best=Math.max(best,Math.round(35*overlap/Math.max(tokens.length,termTokens.length))+overlap*8);
+  }
+  const title=normalise(page.title);
+  if(title.includes(q))best=Math.max(best,90);
+  return best;
+ }
+ function matches(query){
+  if(!normalise(query))return pages.slice(0,5);
+  return pages.map((page,index)=>({page,index,score:score(page,query)}))
+   .filter(item=>item.score>=18)
+   .sort((a,b)=>b.score-a.score||a.index-b.index)
+   .slice(0,5).map(item=>item.page);
+ }
+ function render(){
+  const found=matches(input.value);panel.replaceChildren();
+  found.forEach(page=>{
+   const a=document.createElement("a");a.href=page.url;
+   const icon=document.createElement("i");icon.className="fa "+page.icon;icon.setAttribute("aria-hidden","true");
+   const label=document.createElement("span");label.textContent=page.title;
+   a.append(icon,label);panel.appendChild(a);
+  });
+  if(normalise(input.value)&&!found.length){
+   const a=document.createElement("a");a.href="contact.html";
+   const icon=document.createElement("i");icon.className="fa fa-magnifying-glass";
+   const label=document.createElement("span");label.textContent="No exact match — ask Zuri about this service";
+   a.append(icon,label);panel.appendChild(a);
+  }
+  panel.classList.toggle("open",document.activeElement===input&&(found.length>0||!!normalise(input.value)));
+ }
+ input.addEventListener("focus",render);
+ input.addEventListener("input",render);
+ input.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){panel.classList.remove("open");return;}
+  if(event.key==="ArrowDown"){const first=panel.querySelector("a");if(first){event.preventDefault();first.focus();}}
+ });
+ panel.addEventListener("keydown",event=>{
+  if(event.key==="Escape"){panel.classList.remove("open");input.focus();}
+ });
+ form.addEventListener("submit",event=>{
+  event.preventDefault();const found=matches(input.value);
+  location.href=found.length?found[0].url:"contact.html";
+ });
+ document.addEventListener("click",event=>{if(!form.contains(event.target))panel.classList.remove("open");});
 })();
 </script>
 
