@@ -136,8 +136,8 @@ header{box-shadow:0 5px 24px #061d3418;padding-inline:clamp(15px,3vw,36px)}
  </div>
 </section>
 <section class="panel" id="enquiries">
- <div class="top"><div><div class="eyebrow">Customer management</div><h2 style="margin:0;color:var(--navy)">Customer enquiries</h2><p class="muted">Review and update customer, transport, mining and sourcing enquiries.</p></div><button class="action" id="refresh">Refresh enquiries</button></div>
- <p class="error" id="error" role="alert"></p><div id="sessionRecovery" class="session-recovery" role="status" hidden><span>Your administrator session is missing or expired. Sign in again to unlock the admin workspace.</span><a href="/account.html">Go to sign in</a></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
+ <div class="top"><div><div class="eyebrow">Customer management</div><h2 style="margin:0;color:var(--navy)">Customer enquiries</h2><p class="muted">Review and update customer, transport, mining and sourcing enquiries.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="action" id="refresh">Refresh enquiries</button><button class="action" id="removeDuplicateEnquiries" type="button">Remove exact duplicates</button></div></div>
+ <p class="muted" style="font-size:12px;margin:0 0 10px">Duplicate cleanup keeps the earliest submission and removes only matching enquiry details submitted within five minutes. Separate enquiries are retained.</p><p class="error" id="error" role="alert"></p><div id="sessionRecovery" class="session-recovery" role="status" hidden><span>Your administrator session is missing or expired. Sign in again to unlock the admin workspace.</span><a href="/account.html">Go to sign in</a></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Customer</th><th>Contact</th><th>Type / Service</th><th>Details</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading enquiries…</td></tr></tbody></table></div>
 </section>
 <section class="panel" id="transporters"><div class="section-head"><div><div class="eyebrow">Account management</div><h2>Clients & transporters</h2><p class="muted">Complete directory of registered client and transporter accounts. Admin accounts are excluded.</p></div><button class="action" id="refreshAccounts">Refresh accounts</button></div>
  <div class="stats" style="margin-top:8px"><div class="stat"><span>All client accounts</span><b id="clientCount">—</b></div><div class="stat"><span>All transporter accounts</span><b id="transporterCount">—</b></div><div class="stat"><span>Directory total</span><b id="directoryTotal">—</b></div></div>
@@ -222,6 +222,21 @@ async function load(){
  }catch(e){error.textContent=e.message;rows.innerHTML='<tr><td colspan="6" class="empty">Enquiries could not be loaded.</td></tr>';}
 }
 document.getElementById('refresh').addEventListener('click',load);
+
+document.getElementById('removeDuplicateEnquiries').addEventListener('click',async()=>{
+ if(!window.confirm('Remove exact duplicate enquiries? This keeps the earliest matching record and deletes only matching submissions received within five minutes.'))return;
+ const button=document.getElementById('removeDuplicateEnquiries');
+ button.disabled=true;button.textContent='Checking duplicates…';error.textContent='';
+ try{
+  const response=await fetch('/api/admin/enquiries',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({action:'remove_exact_duplicates'})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||'Could not remove duplicate enquiries.');
+  error.textContent=result.message||'Duplicate cleanup completed.';
+  await load();
+ }catch(cleanupError){error.textContent=cleanupError.message;}
+ finally{button.disabled=false;button.textContent='Remove exact duplicates';}
+});
+
 document.getElementById('logout').addEventListener('click',async()=>{const r=await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});if(r.ok)location.href='/account.html';else error.textContent='Unable to sign out. Please try again.';});
 document.getElementById('menuToggle').addEventListener('click',()=>{const sidebar=document.getElementById('adminSidebar'),open=sidebar.classList.toggle('open');document.getElementById('menuToggle').setAttribute('aria-expanded',String(open));});
 document.querySelectorAll('.side-link').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));a.classList.add('active');if(window.matchMedia('(max-width:800px)').matches)document.getElementById('adminSidebar').classList.remove('open');}));
