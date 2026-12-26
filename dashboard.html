@@ -18,6 +18,16 @@ main{max-width:1120px;margin:36px auto 64px;padding:0 22px}.welcome{background:l
 .notice{margin-top:16px;padding:12px 14px;border-radius:9px;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5}.notice.error{border-color:#f0c7c7;background:#fff8f8;color:#8c3030}.footer{max-width:1120px;margin:0 auto;padding:0 22px 28px;color:#8291a0;font-size:11px;display:flex;justify-content:space-between;gap:12px}
 button:disabled{opacity:.65;cursor:wait}
 @media(max-width:760px){.topbar-inner{align-items:flex-start;flex-direction:column;padding:14px 18px}.nav{gap:13px}.nav a{font-size:12px}.welcome{padding:25px;align-items:flex-start;flex-direction:column}.welcome .primary{width:100%}main{margin-top:22px;padding:0 16px}.actions{grid-template-columns:1fr}.tile{min-height:118px;padding:17px}.section-head{margin-top:24px}.footer{padding:0 16px 24px;flex-direction:column}}
+
+/* Post-a-load form refresh */
+.load-intro{margin:9px 0 20px;color:var(--muted);font-size:13px;line-height:1.65;max-width:780px}
+.load-privacy{display:flex;align-items:flex-start;gap:11px;padding:13px 15px;margin:0 0 20px;border:1px solid #dce8f0;background:#f3f8fc;border-radius:11px;color:#36536b;font-size:12px;line-height:1.55}
+.load-privacy svg{width:19px;height:19px;flex:0 0 19px;color:#24628c;margin-top:1px}
+.load-section{padding:19px 0;border-top:1px solid var(--line)}.load-section:first-of-type{border-top:0;padding-top:0}
+.load-section-head{display:flex;align-items:center;gap:11px;margin:0 0 15px}.load-step{width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#eaf1f7;color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:850}.load-section-head h3{margin:0;color:var(--navy);font-size:14px}.load-section-head p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.load-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.load-field{display:block;min-width:0;color:#40566b;font-size:12px;font-weight:750}.load-field small{display:block;margin-top:4px;color:#8191a0;font-size:10px;font-weight:500;line-height:1.4}.load-field input,.load-field select,.load-field textarea{display:block;width:100%;margin:7px 0 0;padding:11px 12px;border:1px solid #d7e1e9;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}.load-field input,.load-field select{min-height:43px}.load-field textarea{resize:vertical;min-height:82px;line-height:1.5}.load-field input:focus,.load-field select:focus,.load-field textarea:focus{border-color:#4b83a9;box-shadow:0 0 0 3px #24628c18}.load-field input::placeholder,.load-field textarea::placeholder{color:#a0acb7;font-weight:450}.load-field.full{grid-column:1/-1}
+.load-submitbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:17px;border-top:1px solid var(--line)}.load-submitbar p{margin:0;max-width:460px;color:var(--muted);font-size:11px;line-height:1.5}.load-submitbar .primary{min-width:230px;cursor:pointer}.load-status{margin-top:15px;padding:12px 14px;border:1px solid #e0e8ee;border-radius:9px;background:#f8fafc;color:#526a7d;font-size:12px;line-height:1.5}.load-status:empty{display:none}.load-status.error{border-color:#f0c7c7;background:#fff8f8;color:#8c3030}.load-status.success{border-color:#cfe5d8;background:#f4fbf6;color:#286341}
+@media(max-width:640px){.load-grid{grid-template-columns:1fr;gap:12px}.load-field.full{grid-column:auto}.load-submitbar{align-items:stretch;flex-direction:column}.load-submitbar .primary{width:100%;min-width:0}.load-section{padding:16px 0}.activity{padding:17px}}
 </style>
 </head>
 <body>
@@ -43,26 +53,52 @@ button:disabled{opacity:.65;cursor:wait}
   <a class="tile" href="/contact.html"><span class="tile-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span><h3>Contact Zuri</h3><p>Speak to our team about an enquiry, shipment or service.</p></span><span class="arrow" aria-hidden="true">›</span></a>
  </section>
  <section class="activity" id="post-load" aria-labelledby="postLoadTitle">
-  <div class="activity-top"><h2 id="postLoadTitle">Post a load</h2><span style="font-size:12px;color:#687b8e">Private until Zuri approves it</span></div>
-  <p style="font-size:12px;color:#687b8e;line-height:1.6">Tell us what needs moving. Zuri reviews each submission before publishing it to eligible transporters. Your name, company and contact details are never shown on the transporter load board.</p>
-  <form id="clientLoadForm" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-   <label>Company (optional)<input name="company" maxlength="180" placeholder="Company / organisation"></label>
-   <label>Contact phone (optional)<input name="phone" maxlength="60" placeholder="Phone number for Zuri"></label>
-   <label>Collection location<input name="origin" required maxlength="160" placeholder="Town, city or facility"></label>
-   <label>Delivery location<input name="destination" required maxlength="160" placeholder="Town, city or facility"></label>
-   <label>Cargo type<input name="cargo_type" required maxlength="100" placeholder="e.g. mining equipment"></label>
-   <label>Cargo / load description<input name="cargo_description" required maxlength="500" placeholder="Describe the goods"></label>
-   <label>Quantity / units<input name="quantity" required maxlength="100" placeholder="e.g. 2 containers / 28 pallets"></label>
-   <label>Estimated weight (tonnes)<input name="weight_tonnes" type="number" min="0" max="100000" step="0.01" placeholder="Optional"></label>
-   <label>Truck / trailer required<select name="truck_type" required><option value="">Choose requirement</option><option>Superlink</option><option>Flatbed</option><option>Tautliner</option><option>Side tipper</option><option>End tipper</option><option>Refrigerated</option><option>Lowbed</option><option>Container truck</option><option>Other / advise</option></select></label>
-   <label>Pickup date<input name="pickup_at" type="date" required></label>
-   <label>Delivery date (if known)<input name="delivery_at" type="date"></label>
-   <label>Countries on route<input name="countries" maxlength="300" placeholder="e.g. South Africa → Zambia"></label>
-   <label style="grid-column:1/-1">Loading requirements<textarea name="loading_requirements" rows="2" maxlength="500" placeholder="Loading equipment, site access, operating hours"></textarea></label>
-   <label style="grid-column:1/-1">Special requirements<textarea name="special_requirements" rows="3" maxlength="1000" placeholder="Hazchem, permits, escort, customs or handling requirements"></textarea></label>
-   <button class="primary" id="submitLoad" type="submit" style="grid-column:1/-1;cursor:pointer">Submit load for Zuri review →</button>
+  <div class="activity-top"><div><p class="eyebrow" style="color:#a87508;margin-bottom:6px">CLIENT LOAD REQUEST</p><h2 id="postLoadTitle">Post a load</h2></div><span style="font-size:11px;font-weight:750;color:#286341;background:#edf8f0;border:1px solid #d6eadc;padding:7px 10px;border-radius:20px">Private · Admin reviewed</span></div>
+  <p class="load-intro">Share the details of your shipment once. Our logistics team will review your request and publish it to eligible transporters after approval.</p>
+  <div class="load-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg><span><b>Your details stay private.</b> Your name, email, company and phone number are shared with Zuri administrators only—not displayed on the public transporter load board.</span></div>
+  <form id="clientLoadForm">
+   <section class="load-section">
+    <div class="load-section-head"><span class="load-step">01</span><div><h3>Route information</h3><p>Where should the cargo be collected and delivered?</p></div></div>
+    <div class="load-grid">
+     <label class="load-field">Collection location <span style="color:#b23a3a">*</span><input name="origin" required maxlength="160" placeholder="Town, city, port or facility"></label>
+     <label class="load-field">Delivery location <span style="color:#b23a3a">*</span><input name="destination" required maxlength="160" placeholder="Town, city, port or facility"></label>
+     <label class="load-field full">Countries on route <small>Include border countries where applicable.</small><input name="countries" maxlength="300" placeholder="e.g. South Africa → Zimbabwe → Zambia"></label>
+    </div>
+   </section>
+   <section class="load-section">
+    <div class="load-section-head"><span class="load-step">02</span><div><h3>Cargo details</h3><p>Help us understand exactly what needs to move.</p></div></div>
+    <div class="load-grid">
+     <label class="load-field">Cargo type <span style="color:#b23a3a">*</span><input name="cargo_type" required maxlength="100" placeholder="e.g. mining equipment, minerals"></label>
+     <label class="load-field">Quantity / units <span style="color:#b23a3a">*</span><input name="quantity" required maxlength="100" placeholder="e.g. 2 containers, 28 pallets"></label>
+     <label class="load-field full">Cargo description <span style="color:#b23a3a">*</span><textarea name="cargo_description" required maxlength="500" rows="2" placeholder="Describe the cargo, dimensions or any handling notes"></textarea></label>
+     <label class="load-field">Estimated weight (tonnes)<input name="weight_tonnes" type="number" min="0" max="100000" step="0.01" placeholder="Enter weight if known"></label>
+     <label class="load-field">Truck / trailer required <span style="color:#b23a3a">*</span><select name="truck_type" required><option value="">Select vehicle type</option><option>Superlink</option><option>Flatbed</option><option>Tautliner</option><option>Side tipper</option><option>End tipper</option><option>Refrigerated</option><option>Lowbed</option><option>Container truck</option><option>Other / advise</option></select></label>
+    </div>
+   </section>
+   <section class="load-section">
+    <div class="load-section-head"><span class="load-step">03</span><div><h3>Collection & delivery schedule</h3><p>Tell us when the load will be ready.</p></div></div>
+    <div class="load-grid">
+     <label class="load-field">Pickup date <span style="color:#b23a3a">*</span><input name="pickup_at" type="date" required></label>
+     <label class="load-field">Delivery date <small>Optional—if already known.</small><input name="delivery_at" type="date"></label>
+    </div>
+   </section>
+   <section class="load-section">
+    <div class="load-section-head"><span class="load-step">04</span><div><h3>Site & handling requirements</h3><p>Any special instructions our transport team should know?</p></div></div>
+    <div class="load-grid">
+     <label class="load-field full">Loading requirements<textarea name="loading_requirements" rows="2" maxlength="500" placeholder="Loading equipment, site access, operating hours or offloading arrangements"></textarea></label>
+     <label class="load-field full">Special requirements<textarea name="special_requirements" rows="3" maxlength="1000" placeholder="Hazchem, permits, escort, customs, insurance or special handling requirements"></textarea></label>
+    </div>
+   </section>
+   <section class="load-section">
+    <div class="load-section-head"><span class="load-step">05</span><div><h3>Contact details for Zuri</h3><p>Optional details to help our team coordinate with you.</p></div></div>
+    <div class="load-grid">
+     <label class="load-field">Company / organisation<input name="company" maxlength="180" placeholder="Company name"></label>
+     <label class="load-field">Contact phone<input name="phone" maxlength="60" placeholder="Best contact number"></label>
+    </div>
+   </section>
+   <div class="load-submitbar"><p>By submitting, you ask Zuri Logistics Group to review this load request and contact you about transport arrangements. Submission does not publish the load automatically.</p><button class="primary" id="submitLoad" type="submit">Submit load for review <span aria-hidden="true">&nbsp;→</span></button></div>
   </form>
-  <p id="loadSubmitStatus" class="notice" role="status" aria-live="polite">Your contact details are attached privately from your signed-in client account.</p>
+  <p id="loadSubmitStatus" class="load-status" role="status" aria-live="polite">Your signed-in account details are attached privately to this request.</p>
  </section>
  <section class="activity" aria-labelledby="activityTitle">
   <div class="activity-top"><h2 id="activityTitle">Recent activity</h2><a href="/contact.html">Create an enquiry&nbsp; →</a></div>
@@ -85,9 +121,9 @@ function showSessionProblem(message){
 async function submitClientLoad(event){
  event.preventDefault();const form=event.currentTarget,button=document.getElementById('submitLoad'),message=document.getElementById('loadSubmitStatus'),data=new FormData(form);
  const payload=Object.fromEntries(data.entries());payload.weight_tonnes=Number(payload.weight_tonnes||0);
- button.disabled=true;button.textContent='Submitting…';message.textContent='Submitting your load securely for review…';
- try{const response=await fetch('/api/loads',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Could not submit this load.');form.reset();message.textContent=result.message+' Reference: '+result.load.reference;}
- catch(error){message.textContent=error.message;}
+ button.disabled=true;button.textContent='Submitting…';message.className='load-status';message.textContent='Submitting your load securely for review…';
+ try{const response=await fetch('/api/loads',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||'Could not submit this load.');form.reset();message.className='load-status success';message.textContent=result.message+' Reference: '+result.load.reference;}
+ catch(error){message.className='load-status error';message.textContent=error.message;}
  finally{button.disabled=false;button.textContent='Submit load for Zuri review →';}
 }
 document.getElementById('clientLoadForm')?.addEventListener('submit',submitClientLoad);
