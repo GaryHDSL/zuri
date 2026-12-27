@@ -80,6 +80,34 @@ class MarketplaceTest extends TestCase
         ])->assertCreated();
     }
 
+    public function test_public_sadc_demand_board_lists_open_requests_without_customer_contact_details(): void
+    {
+        $buyer = $this->user('client', 'private-buyer@example.test');
+        \\App\\Models\\SourcingRequest::create([
+            'owner_id' => $buyer->id,
+            'title' => 'Bulk diesel supply required',
+            'category' => 'fuel_logistics_supplies',
+            'description' => 'Need 20,000 litres delivered to Gaborone, Botswana. Contact buyer@example.test or +267 71234567.',
+            'quantity' => 20000,
+            'unit' => 'litres',
+            'delivery_location' => 'Gaborone, Botswana',
+            'currency' => 'BWP',
+            'status' => 'open',
+        ]);
+
+        $this->getJson('/api/marketplace/public-demand')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('demands.0.destination_country', 'Botswana')
+            ->assertJsonPath('demands.0.title', 'Bulk diesel supply required')
+            ->assertDontSee('private-buyer@example.test')
+            ->assertDontSee('+267 71234567');
+
+        $this->getJson('/api/marketplace/public-demand?country=Zambia')
+            ->assertOk()
+            ->assertJsonPath('count', 0);
+    }
+
     public function test_sourcing_offer_acceptance_creates_an_order_and_closes_request(): void
     {
         $buyer = $this->user('client', 'buyer@example.test');
