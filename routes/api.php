@@ -13,6 +13,7 @@ use App\Http\Middleware\RequireAdministrator;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', [HealthController::class, 'show']);
+Route::get('/marketplace/public-demand', [MarketplaceController::class, 'publicDemand'])->middleware('throttle:120,1');
 Route::post('/enquiries', [EnquiryController::class, 'store'])->middleware(EnsureSameOrigin::class);
 
 Route::prefix('auth')->group(function (): void {
