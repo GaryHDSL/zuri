@@ -31,6 +31,26 @@ class MarketplaceTest extends TestCase
         $this->assertDatabaseCount('marketplace_requests', 2);
     }
 
+    public function test_clients_and_transporters_can_trade_maize_seed_rice_cattle_and_eggs(): void
+    {
+        $categories = ['maize_seed', 'rice', 'cattle', 'eggs', 'animal_feed'];
+        foreach (['client', 'transporter'] as $type) {
+            $user = $this->user($type, $type.'-farm@example.test');
+            $token = app(\App\Services\AccountSessions::class)->issue($user);
+            foreach ($categories as $category) {
+                $this->withHeader('Authorization', 'Bearer '.$token)->postJson('/api/marketplace/listings', [
+                    'title' => ucfirst(str_replace('_', ' ', $category)),
+                    'category' => $category,
+                    'description' => 'Agricultural marketplace product listing.',
+                    'quantity' => 10,
+                    'unit' => $category === 'eggs' ? 'trays' : 'tonnes',
+                    'location' => 'Gauteng, South Africa',
+                ])->assertCreated();
+            }
+        }
+        $this->assertDatabaseCount('marketplace_listings', count($categories) * 2);
+    }
+
     public function test_buyer_and_seller_can_negotiate_but_other_accounts_cannot_read_the_thread(): void
     {
         $seller = $this->user('transporter', 'seller@example.test');
