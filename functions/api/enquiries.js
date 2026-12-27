@@ -55,6 +55,9 @@ export async function onRequestPost({ request, env }) {
     const value = clean(body[key], 500);
     if (value) payload[key] = value;
   }
+  if (body.public_demand_opt_in === true || body.public_demand_opt_in === "true") {
+    payload.public_demand_opt_in = true;
+  }
 
   try {
     await getLogisticsDb(env).prepare(
