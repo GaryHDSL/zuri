@@ -116,6 +116,89 @@ class MarketplaceController
         return response()->file($disk->path($listing->photo_path), ['Cache-Control' => 'private, max-age=300']);
     }
 
+    /**
+     * Public, privacy-safe view of open client demand in SADC destinations.
+     * Only approved active accounts' open requests are listed; contact details
+     * and customer identities are deliberately excluded.
+     */
+    public function publicDemand(Request $request)
+    {
+        $countries = [
+            'Angola' => ['angola', 'luanda'],
+            'Botswana' => ['botswana', 'gaborone', 'francistown'],
+            'Comoros' => ['comoros', 'moroni'],
+            'Democratic Republic of the Congo' => ['democratic republic of the congo', 'drc', 'dr congo', 'congo-kinshasa', 'kinshasa', 'lubumbashi', 'kolwezi', 'goma'],
+            'Eswatini' => ['eswatini', 'swaziland', 'mbabane', 'manzini'],
+            'Lesotho' => ['lesotho', 'maseru'],
+            'Madagascar' => ['madagascar', 'antananarivo', 'toamasina'],
+            'Malawi' => ['malawi', 'lilongwe', 'blantyre'],
+            'Mauritius' => ['mauritius', 'port louis'],
+            'Mozambique' => ['mozambique', 'maputo', 'beira', 'nacala'],
+            'Namibia' => ['namibia', 'windhoek', 'walvis bay'],
+            'Seychelles' => ['seychelles', 'victoria'],
+            'South Africa' => ['south africa', 'rsa', 'johannesburg', 'durban', 'cape town', 'pretoria', 'gqeberha', 'richards bay', 'east london', 'polokwane', 'bloemfontein'],
+            'Tanzania' => ['tanzania', 'united republic of tanzania', 'dar es salaam', 'dodoma'],
+            'Zambia' => ['zambia', 'lusaka', 'kitwe', 'ndola', 'solwezi'],
+            'Zimbabwe' => ['zimbabwe', 'harare', 'bulawayo', 'mutare'],
+        ];
+        $selectedCountry = trim((string) $request->query('country', ''));
+        $selectedCategory = trim((string) $request->query('category', ''));
+        if ($selectedCountry !== '' && ! array_key_exists($selectedCountry, $countries)) {
+            return response()->json(['ok' => false, 'error' => 'Choose a valid SADC country.'], 422);
+        }
+        if ($selectedCategory !== '' && ! in_array($selectedCategory, self::CATEGORIES, true)) {
+            return response()->json(['ok' => false, 'error' => 'Choose a valid sourcing category.'], 422);
+        }
+
+        $requests = SourcingRequest::query()
+            ->where('status', 'open')
+            ->whereHas('owner', fn ($owner) => $owner->where('status', 'active'))
+            ->when($selectedCategory !== '', fn ($query) => $query->where('category', $selectedCategory))
+            ->latest()
+            ->limit(150)
+            ->get(['id', 'title', 'category', 'description', 'quantity', 'unit', 'delivery_location', 'currency', 'created_at']);
+
+        $demands = $requests->map(function (SourcingRequest $item) use ($countries, $selectedCountry) {
+            $location = Str::lower((string) $item->delivery_location);
+            $matchedCountry = null;
+            foreach ($countries as $country => $terms) {
+                foreach ($terms as $term) {
+                    if (Str::contains($location, $term)) {
+                        $matchedCountry = $country;
+                        break 2;
+                    }
+                }
+            }
+            if (! $matchedCountry || ($selectedCountry !== '' && $matchedCountry !== $selectedCountry)) {
+                return null;
+            }
+            $description = strip_tags((string) $item->description);
+            $description = preg_replace('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i', '[contact details hidden]', $description);
+            $description = preg_replace('/(?:\\+?\\d[\\d .()\\-]{7,}\\d)/', '[contact details hidden]', $description);
+
+            return [
+                'id' => $item->id,
+                'title' => $item->title,
+                'category' => $item->category,
+                'description' => Str::limit(trim($description), 260),
+                'quantity' => (float) $item->quantity,
+                'unit' => $item->unit,
+                'destination_country' => $matchedCountry,
+                'delivery_location' => $item->delivery_location,
+                'currency' => $item->currency,
+                'posted_at' => $item->created_at?->toISOString(),
+            ];
+        })->filter()->values();
+
+        return response()->json([
+            'ok' => true,
+            'count' => $demands->count(),
+            'countries' => array_keys($countries),
+            'demands' => $demands,
+            'updated_at' => now()->toISOString(),
+        ])->header('Cache-Control', 'public, max-age=45, stale-while-revalidate=90');
+    }
+
     public function requests(Request $request)
     {
         $own = $request->boolean('mine');

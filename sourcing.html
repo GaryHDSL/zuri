@@ -55,6 +55,28 @@
 @media(max-width:760px){.zvs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zvs-card{min-height:170px}.zvs-card img{min-height:170px}}
 @media(max-width:460px){.zvs-grid{grid-template-columns:1fr}.zvs-card{aspect-ratio:1.6}}
 @media(prefers-reduced-motion:reduce){.zvs-card img{transition:none}}
+
+/* SADC buyer demand board */
+.demand-head{display:flex;align-items:end;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.demand-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:18px;background:#f3f6f9;border:1px solid #e2e8ef;border-radius:12px;margin:24px 0 14px}
+.demand-toolbar label{display:grid;gap:7px;min-width:220px;flex:1;color:#29445d;font-size:12px;font-weight:900}
+.demand-toolbar select{width:100%;padding:12px;border:1px solid #d4dee8;border-radius:7px;background:#fff;color:#19344f}
+.demand-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#536a80;font-size:13px;margin:16px 2px}
+.demand-summary strong{color:#061d34;font-size:15px}
+.demand-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.demand-card{background:#fff;border:1px solid #e0e8ef;border-radius:13px;padding:20px;box-shadow:0 9px 24px #061d3409;display:flex;flex-direction:column;min-height:220px}
+.demand-card h3{font-size:19px;font-weight:900;color:#061d34;margin:12px 0 8px}
+.demand-card p{font-size:13px;line-height:1.65;color:#5a6f82;margin:0 0 14px}
+.demand-card .demand-place{font-size:12px;font-weight:850;color:#8a6500}
+.demand-card .demand-qty{font-size:20px;font-weight:900;color:#103d68;margin-top:5px}
+.demand-card .demand-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid #edf1f5;color:#728399;font-size:11px}
+.demand-card .demand-category{display:inline-flex;align-self:flex-start;background:#edf4fa;color:#285477;border-radius:30px;padding:6px 9px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.demand-card a{color:#815d00;font-size:12px;font-weight:900;text-decoration:none;margin-top:12px}
+.demand-state{grid-column:1/-1;background:#f6f8fa;border:1px dashed #cbd6e0;border-radius:12px;padding:30px;text-align:center;color:#617589}
+.demand-footnote{font-size:12px;line-height:1.6;color:#738397;margin-top:16px}
+@media(max-width:900px){.demand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.demand-grid{grid-template-columns:1fr}.demand-toolbar label{min-width:100%}.demand-head .btnz{width:100%;text-align:center}}
+
 </style>
 <link rel="icon" type="image/png" href="img/ogo.png"><link rel="apple-touch-icon" href="img/ogo.png">
 <meta name="robots" content="index, follow, max-image-preview:large"><meta property="og:type" content="website"><meta property="og:site_name" content="Zuri Logistics Group">
@@ -95,6 +117,19 @@
 <header class="hero"><div class="container"><div class="eyebrow">SOURCING · PROCUREMENT · AFRICAN & INTERNATIONAL MARKETS</div><h1>Find the right suppliers. Source with confidence.</h1><p>Zuri Logistics Group helps buyers identify suppliers and coordinate procurement enquiries for minerals, mining machinery, trucks, trailers, engines, spare parts, industrial supplies, agricultural equipment and construction machinery across Africa and international markets.</p><a class="btnz" href="#categories">Explore sourcing categories <i class="fa fa-arrow-right ms-2"></i></a><a class="btnz btn-outline" href="#enquiry">Submit a sourcing request</a></div></header>
 <main>
 <section class="wrap"><div class="intro-grid reveal"><div><div class="kicker">ZURI LOGISTICS GROUP · SOURCING & PROCUREMENT</div><h2 class="title">A sourcing link between buyers and reliable suppliers.</h2><p class="lead">We support buyers with supplier identification and procurement coordination across African and international markets. Share your product specifications, quantity, origin, budget, delivery terms and destination so we can understand the requirement and discuss suitable sourcing options. Supplier availability and all commercial terms are subject to verification.</p><a class="btnz" href="#enquiry">Discuss your requirement</a></div><img src="https://www.undp.org/sites/g/files/zskgke326/files/styles/scaled_image_large/public/2025-06/paul-alain-hunt-critical-minerals-unsplash.jpg?itok=Ahckj0Ew" alt="Close-up of raw copper, cobalt and other critical mineral ores"></div></section>
+<section class="wrap" id="sadc-demand" style="background:#fff;max-width:none">
+<div style="max-width:1156px;margin:auto">
+<div class="demand-head"><div><div class="kicker">SADC BUYER DEMAND</div><h2 class="title">What clients are looking for across Southern Africa.</h2><p class="lead">Browse open sourcing requests submitted by registered Zuri clients. Filter by destination country or product category and respond through Zuri.</p></div><a class="btnz" href="/account.html">Sign in to respond</a></div>
+<div class="demand-toolbar">
+<label>Destination country<select id="demandCountry"><option value="">All SADC countries</option><option>Angola</option><option>Botswana</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Eswatini</option><option>Lesotho</option><option>Madagascar</option><option>Malawi</option><option>Mauritius</option><option>Mozambique</option><option>Namibia</option><option>Seychelles</option><option>South Africa</option><option>Tanzania</option><option>Zambia</option><option>Zimbabwe</option></select></label>
+<label>Product category<select id="demandCategory"><option value="">All categories</option><option value="trucks_trailers">Trucks & trailers</option><option value="truck_parts_tyres">Truck parts & tyres</option><option value="mining_equipment_supplies">Mining equipment & supplies</option><option value="agricultural_machinery_products">Agricultural machinery & products</option><option value="construction_materials">Construction materials</option><option value="industrial_equipment">Industrial equipment</option><option value="fuel_logistics_supplies">Fuel & logistics supplies</option><option value="general_wholesale">General wholesale</option></select></label>
+<button class="btnz" id="demandRefresh" type="button"><i class="fa fa-rotate me-1"></i> Refresh</button>
+</div>
+<div class="demand-summary"><strong id="demandCount">Loading buyer requests…</strong><span id="demandUpdated">Live open requests · client identities remain private</span></div>
+<div class="demand-grid" id="demandResults" aria-live="polite"><div class="demand-state">Loading open client requests across SADC…</div></div>
+<p class="demand-footnote">Only open requests from active registered accounts are shown. Client contact details and identities are kept private. Request details and availability must be confirmed before any transaction.</p>
+</div></section>
+
 <section class="wrap" id="marketplace" style="background:#f4f7fa;max-width:none"><div style="max-width:1156px;margin:auto"><div class="market-head"><div><div class="kicker">MINERAL MARKETPLACE</div><h2 class="title">Mineral reference prices & sourcing enquiries</h2><p class="lead">Selected LME official cash reference prices. Values shown are indicative market references, not mine-gate prices or firm offers.</p></div><span class="tag">Indicative references · verify before trading</span></div>
 <div class="filter-row" aria-label="Filter minerals"><button class="active" data-filter="all">All minerals</button><button data-filter="base">Base metals</button><button data-filter="battery">Battery minerals</button><button data-filter="precious">Precious metals</button><button data-filter="strategic">Strategic minerals</button></div>
 <div class="market-grid">
@@ -133,6 +168,30 @@
 <footer class="foot"><div class="container"><div class="foot-grid"><div><img class="foot-logo" src="img/ogo.png" alt="Zuri Logistics Group"><p>Safe, reliable and responsive logistics, mining, fleet and technical support for business operations.</p><a href="https://wa.me/27638366355">WhatsApp: +27 63 836 6355</a></div><div><h4>Explore</h4><a href="index.html">Home</a><a href="about.html">About</a><a href="service.html">Services</a><a href="mining.html">Mining</a><a href="mineral-prices.html">Mineral Prices</a><a href="sourcing.html">Sourcing</a></div><div><h4>Contact</h4><a href="tel:+27638366355">+27 63 836 6355</a><a href="mailto:sales@zurilogisticsgroup.co.za">sales@zurilogisticsgroup.co.za</a><a href="contact.html">242 Highland Road, Kensington, Johannesburg, Gauteng</a><a href="contact.html">Contact Zuri</a></div></div><hr style="border-color:#ffffff22;margin-top:32px"><small>© <span class="zuri-current-year"></span> Zuri Logistics Group. All rights reserved.</small></div></footer>
 <a class="wa" href="https://wa.me/27638366355?text=Hello%20Zuri%2C%20I%20have%20a%20mineral%20sourcing%20enquiry."><i class="fab fa-whatsapp"></i> WhatsApp</a>
 <script>
+
+async function loadSadcDemand(){
+ const results=document.getElementById('demandResults'),count=document.getElementById('demandCount'),updated=document.getElementById('demandUpdated');
+ if(!results)return;
+ const country=document.getElementById('demandCountry')?.value||'';
+ const category=document.getElementById('demandCategory')?.value||'';
+ const params=new URLSearchParams();if(country)params.set('country',country);if(category)params.set('category',category);
+ results.innerHTML='<div class="demand-state">Loading open client requests…</div>';
+ try{
+  const response=await fetch('/api/marketplace/public-demand?'+params.toString(),{headers:{Accept:'application/json'},cache:'no-store'});
+  const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Demand board is temporarily unavailable.');
+  count.textContent=data.count+' open buyer request'+(data.count===1?'':'s');
+  updated.textContent='Updated '+new Date(data.updated_at).toLocaleString()+' · client identities remain private';
+  if(!data.demands.length){results.innerHTML='<div class="demand-state">No open requests match these filters yet. Check another SADC country or category, or invite a client to post a requirement.</div>';return;}
+  const labels={trucks_trailers:'Trucks & trailers',truck_parts_tyres:'Truck parts & tyres',mining_equipment_supplies:'Mining equipment & supplies',agricultural_machinery_products:'Agricultural machinery & products',construction_materials:'Construction materials',industrial_equipment:'Industrial equipment',fuel_logistics_supplies:'Fuel & logistics supplies',general_wholesale:'General wholesale'};
+  results.innerHTML=data.demands.map(item=>{const title=escapeDemandText(item.title),desc=escapeDemandText(item.description||''),countryName=escapeDemandText(item.destination_country),location=escapeDemandText(item.delivery_location),qty=Number(item.quantity).toLocaleString(undefined,{maximumFractionDigits:3})+' '+escapeDemandText(item.unit||'units'),posted=item.posted_at?new Date(item.posted_at).toLocaleDateString():'Recently';return '<article class="demand-card"><span class="demand-category">'+escapeDemandText(labels[item.category]||item.category)+'</span><h3>'+title+'</h3><div class="demand-place"><i class="fa fa-location-dot"></i> '+countryName+' · '+location+'</div><div class="demand-qty">'+qty+'</div><p>'+desc+'</p><div class="demand-meta"><span>Posted '+posted+'</span><span>Open request</span></div><a href="/account.html">Sign in to submit a supplier offer <i class="fa fa-arrow-right"></i></a></article>';}).join('');
+ }catch(error){count.textContent='Buyer demand unavailable';updated.textContent='';results.innerHTML='<div class="demand-state">'+escapeDemandText(error.message)+'<br><button class="btnz" type="button" onclick="loadSadcDemand()" style="margin-top:14px">Try again</button></div>';}
+}
+function escapeDemandText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+document.getElementById('demandCountry')?.addEventListener('change',loadSadcDemand);
+document.getElementById('demandCategory')?.addEventListener('change',loadSadcDemand);
+document.getElementById('demandRefresh')?.addEventListener('click',loadSadcDemand);
+loadSadcDemand();
+
 document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const f=btn.dataset.filter;document.querySelectorAll('.mineral-card').forEach(card=>{card.style.display=f==='all'||card.dataset.category===f?'':'none'})}));
 document.querySelectorAll('[data-mineral]').forEach(link=>link.addEventListener('click',()=>{const select=document.getElementById('mineralSelect');if(select)select.value=link.dataset.mineral}));
 document.getElementById('sourcingForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const f=new FormData(form);const data=Object.fromEntries(f.entries());const subject=encodeURIComponent('Mineral sourcing enquiry – '+f.get('mineral'));const body=encodeURIComponent('Name / Company: '+f.get('name')+'\\nEmail: '+f.get('email')+'\\nEnquiry type: '+f.get('role')+'\\nMineral: '+f.get('mineral')+'\\nQuantity: '+f.get('quantity')+'\\nOrigin: '+f.get('origin')+'\\nDestination: '+f.get('destination')+'\\nGrade / specification: '+f.get('grade')+'\\nDetails: '+f.get('details'));let status=form.querySelector('[data-d1-status]');if(!status){status=document.createElement('p');status.dataset.d1Status='';status.setAttribute('role','status');form.appendChild(status)}const button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent='Saving enquiry…'}try{const response=await fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,form_type:'sourcing',source_page:location.pathname})});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save enquiry');status.textContent='Enquiry saved. Your email application will open so you can review and send the message.';window.location.href='mailto:sales@zurilogisticsgroup.co.za?subject='+subject+'&body='+body;form.reset()}catch(error){status.textContent=error.message+' Please email sales@zurilogisticsgroup.co.za directly.'}finally{if(button){button.disabled=false;button.textContent=button.dataset.originalText||'Prepare enquiry by email'}}});
