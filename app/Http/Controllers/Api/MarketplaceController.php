@@ -20,6 +20,7 @@ class MarketplaceController
     public const CATEGORIES = [
         'trucks_trailers', 'truck_parts_tyres', 'mining_equipment_supplies', 'agricultural_machinery_products',
         'construction_materials', 'industrial_equipment', 'fuel_logistics_supplies', 'general_wholesale',
+        'maize_seed', 'rice', 'wheat', 'grains_cereals', 'seeds_seedlings', 'fertilizers', 'crop_protection', 'farm_inputs', 'fresh_produce', 'fruit_nuts', 'cattle', 'goats_sheep', 'pigs', 'poultry', 'eggs', 'dairy_products', 'livestock_products', 'animal_feed', 'veterinary_supplies', 'farm_equipment', 'irrigation', 'hay_fodder', 'livestock_other',
     ];
 
     private function actor(Request $request)
