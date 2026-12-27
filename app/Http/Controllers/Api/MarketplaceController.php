@@ -124,22 +124,22 @@ class MarketplaceController
     public function publicDemand(Request $request)
     {
         $countries = [
-            'Angola' => ['angola'],
-            'Botswana' => ['botswana'],
-            'Comoros' => ['comoros'],
-            'Democratic Republic of the Congo' => ['democratic republic of the congo', 'drc', 'dr congo', 'congo-kinshasa'],
-            'Eswatini' => ['eswatini', 'swaziland'],
-            'Lesotho' => ['lesotho'],
-            'Madagascar' => ['madagascar'],
-            'Malawi' => ['malawi'],
-            'Mauritius' => ['mauritius'],
-            'Mozambique' => ['mozambique'],
-            'Namibia' => ['namibia'],
-            'Seychelles' => ['seychelles'],
-            'South Africa' => ['south africa', 'rsa'],
-            'Tanzania' => ['tanzania', 'united republic of tanzania'],
-            'Zambia' => ['zambia'],
-            'Zimbabwe' => ['zimbabwe'],
+            'Angola' => ['angola', 'luanda'],
+            'Botswana' => ['botswana', 'gaborone', 'francistown'],
+            'Comoros' => ['comoros', 'moroni'],
+            'Democratic Republic of the Congo' => ['democratic republic of the congo', 'drc', 'dr congo', 'congo-kinshasa', 'kinshasa', 'lubumbashi', 'kolwezi', 'goma'],
+            'Eswatini' => ['eswatini', 'swaziland', 'mbabane', 'manzini'],
+            'Lesotho' => ['lesotho', 'maseru'],
+            'Madagascar' => ['madagascar', 'antananarivo', 'toamasina'],
+            'Malawi' => ['malawi', 'lilongwe', 'blantyre'],
+            'Mauritius' => ['mauritius', 'port louis'],
+            'Mozambique' => ['mozambique', 'maputo', 'beira', 'nacala'],
+            'Namibia' => ['namibia', 'windhoek', 'walvis bay'],
+            'Seychelles' => ['seychelles', 'victoria'],
+            'South Africa' => ['south africa', 'rsa', 'johannesburg', 'durban', 'cape town', 'pretoria', 'gqeberha', 'richards bay', 'east london', 'polokwane', 'bloemfontein'],
+            'Tanzania' => ['tanzania', 'united republic of tanzania', 'dar es salaam', 'dodoma'],
+            'Zambia' => ['zambia', 'lusaka', 'kitwe', 'ndola', 'solwezi'],
+            'Zimbabwe' => ['zimbabwe', 'harare', 'bulawayo', 'mutare'],
         ];
         $selectedCountry = trim((string) $request->query('country', ''));
         $selectedCategory = trim((string) $request->query('category', ''));
