@@ -287,7 +287,7 @@ h1{color:#fff!important}
  if(!login||!dashboard||!signout)return;
  fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}})
   .then(async response=>{if(!response.ok)return null;const data=await response.json();return data&&data.ok&&data.user?data:null;})
-  .then(data=>{if(!data)return;login.hidden=true;dashboard.hidden=false;dashboard.href=data.user.is_admin?'/admin.html':'/dashboard.html';dashboard.innerHTML=data.user.is_admin?'<i class="fa fa-shield-halved" aria-hidden="true"></i> ADMIN DASHBOARD':'<i class="fa fa-gauge" aria-hidden="true"></i> DASHBOARD';signout.hidden=false;signout.title='Signed in as '+(data.user.name||data.user.email);})
+  .then(data=>{if(!data||!data.user)return;login.hidden=true;login.remove();dashboard.hidden=false;dashboard.href=data.user.is_admin?'/admin.html':(data.user.dashboard_url||'/dashboard.html');dashboard.innerHTML=data.user.is_admin?'<i class="fa fa-shield-halved" aria-hidden="true"></i> ADMIN DASHBOARD':(data.user.account_type==='transporter'?'<i class="fa fa-truck" aria-hidden="true"></i> TRANSPORTER PORTAL':'<i class="fa fa-gauge" aria-hidden="true"></i> CLIENT DASHBOARD');signout.hidden=false;signout.title='Signed in as '+(data.user.name||data.user.email);document.querySelectorAll('a[href="/account.html"],a[href="/account"],a[href="account.html"]').forEach(link=>{if(link!==login){link.hidden=true;link.remove();}});})
   .catch(()=>{});
  signout.addEventListener('click',async()=>{
   signout.disabled=true;
