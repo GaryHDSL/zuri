@@ -64,7 +64,11 @@
         return;
       }
       signin.hidden = true;
+      signin.remove();
       dashboard.hidden = false;
+      document.querySelectorAll('a[href="/account.html"],a[href="/account"],a[href="account.html"]').forEach((link) => {
+        if (link !== signin) { link.hidden = true; link.remove(); }
+      });
       signout.hidden = false;
       dashboard.href = user.is_admin ? '/admin.html' : (user.dashboard_url || (user.account_type === 'transporter' ? '/public/transporter-documents.html' : '/dashboard.html'));
       dashboard.textContent = user.is_admin ? 'Admin Dashboard' : (user.account_type === 'transporter' ? 'Transporter Portal' : 'Client Dashboard');
