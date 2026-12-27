@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\SourcingRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -83,7 +84,7 @@ class MarketplaceTest extends TestCase
     public function test_public_sadc_demand_board_lists_open_requests_without_customer_contact_details(): void
     {
         $buyer = $this->user('client', 'private-buyer@example.test');
-        \\App\\Models\\SourcingRequest::create([
+        SourcingRequest::create([
             'owner_id' => $buyer->id,
             'title' => 'Bulk diesel supply required',
             'category' => 'fuel_logistics_supplies',
