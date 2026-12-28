@@ -60,6 +60,50 @@ A practical logistics partner for connected regional trade.`;
     await db.prepare("INSERT INTO marketing_pamphlets (id,title,category,audience,summary,body,status) VALUES (?,?,?,?,?,?, 'draft')")
       .bind(id, "Zuri Logistics Group — SADC Business Overview", "Corporate profile", "Farms, mines, mining contractors and logistics companies across SADC", "Introductory company pamphlet covering Zuri's logistics service pillars and regional coordination.", body).run();
   }
+
+  const farming = await db.prepare("SELECT id FROM marketing_pamphlets WHERE title=? LIMIT 1")
+    .bind("Sell Your Farming Products Across SADC with Zuri").first();
+  if (!farming) {
+    const id = makeId();
+    const body = `SELL YOUR FARMING PRODUCTS ACROSS SADC WITH ZURI!
+
+REACH MORE BUYERS. SHOWCASE YOUR HARVEST. CONNECT TO REGIONAL TRADE.
+
+Are you a farmer, agricultural producer, cooperative or farming supplier? Use the Zuri marketplace to promote eligible farming products and connect with potential buyers across Southern Africa.
+
+WHAT CAN YOU LIST?
+• Maize, wheat and other grains
+• Fresh fruit and vegetables
+• Potatoes and other farm produce
+• Livestock and approved livestock products
+• Seeds, seedlings and animal feed
+• Other genuine agricultural and farm-produced commodities
+
+FARMING PRODUCTS ONLY
+Zuri's farming-products category is reserved for agricultural and farm-related products. General merchandise, electronics, clothing and unrelated goods are not permitted in this category. All listings are subject to review and applicable laws.
+
+HOW TO GET STARTED
+1. Register or sign in to your Zuri account.
+2. Open the Marketplace and choose the farming products category.
+3. Add a clear product description, quantity, location, asking price and recent photos.
+4. Submit your listing for review.
+5. Respond to buyer enquiries and agree on the sale and delivery arrangements.
+
+SELL ACROSS SADC
+Make your agricultural products visible to potential buyers across the Southern African region. Transport and delivery arrangements must be discussed and confirmed separately for each transaction.
+
+LIST YOUR FARMING PRODUCTS
+Website: https://zurilogisticsgroup.co.za
+Email: sales@zurilogisticsgroup.co.za
+WhatsApp: +27 63 836 6355
+
+ZURI LOGISTICS GROUP
+CONTAINER LOGISTICS | MINING LOGISTICS | LOGISTICS CONTROL TOWER
+
+Connecting agricultural trade with regional logistics.`;
+    await db.prepare("INSERT INTO marketing_pamphlets (id,title,category,audience,summary,body,status) VALUES (?,?,?,?,?,?, 'draft')")
+      .bind(id, "Sell Your Farming Products Across SADC with Zuri", "Agriculture – Farming Products Only", "Farmers, agricultural producers, cooperatives and farming suppliers across SADC", "Promotional pamphlet inviting sellers to list agricultural and farm-produced products only on the Zuri marketplace.", body).run();
+  }
 }
 
 export async function onRequestGet({ request, env }) {
