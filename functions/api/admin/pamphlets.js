@@ -63,6 +63,48 @@ A practical logistics partner for connected regional trade.`;
 
   const farming = await db.prepare("SELECT id FROM marketing_pamphlets WHERE title=? LIMIT 1")
     .bind("Sell Your Farming Products Across SADC with Zuri").first();
+  const farmingEmail = await db.prepare("SELECT id FROM marketing_pamphlets WHERE title=? LIMIT 1")
+    .bind("Farming Email Campaign — Sell Your Products Across SADC").first();
+  if (!farmingEmail) {
+    const id = makeId();
+    const body = `SUBJECT: Sell Your Farming Products Across SADC with Zuri Logistics Group
+
+Dear Farmer / Agricultural Business,
+
+Are you looking for more customers and better market access for your agricultural products?
+
+Zuri Logistics Group is expanding its agricultural marketplace to connect farmers, producers, buyers and logistics providers across Southern Africa.
+
+You can promote products such as:
+• Maize, wheat and other grains
+• Fresh fruit and vegetables
+• Potatoes and other farm produce
+• Seeds, seedlings and animal feed
+• Livestock and approved livestock products
+
+WHY CONNECT WITH ZURI?
+• Reach potential buyers across SADC.
+• Promote your available agricultural products.
+• Connect with transport and logistics services.
+• Grow your business beyond your local market.
+
+Register or explore our marketplace:
+https://zurilogisticsgroup.co.za
+
+ZURI LOGISTICS GROUP
+Email: sales@zurilogisticsgroup.co.za
+WhatsApp: +27 63 836 6355
+
+CONTAINER LOGISTICS | MINING LOGISTICS | LOGISTICS CONTROL TOWER
+
+Unsubscribe: [Insert a working unsubscribe link or approved opt-out instructions before sending.]
+
+INTERNAL SENDING NOTE:
+Draft only. Send only to recipients with a documented lawful basis for electronic direct marketing. Verify recipient permissions, sender details and unsubscribe handling before any distribution.`;
+    await db.prepare("INSERT INTO marketing_pamphlets (id,title,category,audience,summary,body,status) VALUES (?,?,?,?,?,?, 'draft')")
+      .bind(id, "Farming Email Campaign — Sell Your Products Across SADC", "Email Campaign – Agriculture", "Farmers, agricultural producers, cooperatives and farming suppliers across SADC", "Unsent email campaign draft promoting Zuri's farming-products marketplace. Requires verified recipient permissions and working unsubscribe handling before sending.", body).run();
+  }
+
   if (!farming) {
     const id = makeId();
     const body = `SELL YOUR FARMING PRODUCTS ACROSS SADC WITH ZURI!
