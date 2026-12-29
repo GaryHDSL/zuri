@@ -64,6 +64,17 @@
         return;
       }
       signin.hidden = true;
+      // Hide every public login/register link after the server confirms an active session.
+      document.querySelectorAll('a[href]').forEach((link) => {
+        try {
+          const target = new URL(link.getAttribute('href'), window.location.origin);
+          if (target.origin === window.location.origin && target.pathname.replace(/\\/+$/, '') === '/account.html') {
+            link.hidden = true;
+            link.setAttribute('aria-hidden', 'true');
+            link.style.setProperty('display', 'none', 'important');
+          }
+        } catch (_) { /* Ignore malformed or non-navigation links. */ }
+      });
       dashboard.hidden = false;
       signout.hidden = false;
       dashboard.href = user.is_admin ? '/admin.html' : (user.dashboard_url || (user.account_type === 'transporter' ? '/public/transporter-documents.html' : '/dashboard.html'));
