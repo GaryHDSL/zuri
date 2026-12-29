@@ -74,7 +74,7 @@ export async function onRequestGet({ request, env }) {
       clientId: c.clientId,
       clientSecret: c.clientSecret,
       refreshToken: c.refreshToken,
-      requiredScope: "https://www.googleapis.com/auth/webmasters.readonly",
+      requiredScope: "https://www.googleapis.com/auth/webmasters",
       sitemapScope: "https://www.googleapis.com/auth/webmasters"
     },
     note: "Organic search only. No Google Ads API, paid campaigns, bids, budgets or ad spend are used."
@@ -98,22 +98,34 @@ export async function onRequestPost({ request, env }) {
         return json({ ok: false, error: "Choose a valid date range." }, 400);
       }
       const site = encodeURIComponent(c.siteUrl);
-      const data = await googleRequest(`https://www.googleapis.com/webmasters/v3/sites/${site}/searchAnalytics/query`, token, {
+      const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${site}/searchAnalytics/query`;
+      const requestOptions = (payload) => ({
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(payload)
+      });
+      const [totals, data] = await Promise.all([
+        googleRequest(endpoint, token, requestOptions({ startDate, endDate, dataState: "final" })),
+        googleRequest(endpoint, token, requestOptions({
           startDate, endDate,
           dimensions: ["query", "page"],
           rowLimit: 250,
           dataState: "final"
-        })
+        }))
+      ]);
+      return json({
+        ok: true, siteUrl: c.siteUrl, startDate, endDate,
+        totals: totals.rows?.[0] || { clicks: 0, impressions: 0, ctr: 0, position: 0 },
+        rows: data.rows || [],
+        responseAggregationType: data.responseAggregationType || null
       });
-      return json({ ok: true, siteUrl: c.siteUrl, startDate, endDate, rows: data.rows || [], responseAggregationType: data.responseAggregationType || null });
     }
 
     if (action === "submit-sitemap") {
       const sitemapUrl = clean(body.sitemapUrl || c.sitemapUrl, 1000);
-      if (!/^https:\/\//i.test(sitemapUrl) || !sitemapUrl.startsWith(new URL(c.siteUrl).origin)) {
+      let parsedSitemap;
+      try { parsedSitemap = new URL(sitemapUrl); } catch { return json({ ok: false, error: "Enter a valid sitemap URL." }, 400); }
+      if (parsedSitemap.protocol !== "https:" || parsedSitemap.origin !== new URL(c.siteUrl).origin) {
         return json({ ok: false, error: "Sitemap must be an HTTPS URL on the configured Zuri website." }, 400);
       }
       const site = encodeURIComponent(c.siteUrl);
