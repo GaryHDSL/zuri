@@ -1,18 +1,13 @@
-import { getDb } from "../../_db.js";
 import { isAdmin } from "../../_auth.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 export async function onRequestGet({request,env}){
   if(!await isAdmin(request,env))return json({ok:false,error:"Administrator sign-in required."},401);
   const origin=request.headers.get("Origin");
   if(origin&&origin!==new URL(request.url).origin)return json({ok:false,error:"Invalid request origin."},403);
-  if(!getDb(env))return json({ok:false,error:"Marketing D1 database is not configured."},503);
-  const googleOAuth=Boolean(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.GOOGLE_REFRESH_TOKEN);
-  const bingWebmaster=Boolean(env.BING_WEBMASTER_API_KEY);
-  const microsoftAds=Boolean(env.MICROSOFT_ADS_CLIENT_ID&&env.MICROSOFT_ADS_CLIENT_SECRET&&env.MICROSOFT_ADS_REFRESH_TOKEN&&env.MICROSOFT_ADS_DEVELOPER_TOKEN);
+  const searchConsole=Boolean((env.GOOGLE_SEARCH_CONSOLE_CLIENT_ID||env.GOOGLE_CLIENT_ID)&&(env.GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET||env.GOOGLE_CLIENT_SECRET)&&env.GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN);
+  const businessProfile=Boolean(env.GOOGLE_BUSINESS_PROFILE_API_APPROVED&&env.GOOGLE_BUSINESS_PROFILE_REFRESH_TOKEN);
   return json({ok:true,integrations:[
-    {id:"google-search-console",name:"Google Search Console",configured:googleOAuth,requirements:["GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","GOOGLE_REFRESH_TOKEN"],note:"Requires Google OAuth with the webmasters.readonly scope and verified site access."},
-    {id:"google-ads",name:"Google Ads",configured:googleOAuth&&Boolean(env.GOOGLE_ADS_API_ENABLED),requirements:["GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","GOOGLE_REFRESH_TOKEN","GOOGLE_ADS_API_ENABLED"],note:"Uses Google OAuth with the adwords scope and API access enabled in the same Google Cloud project."},
-    {id:"bing-webmaster",name:"Bing Webmaster Tools",configured:bingWebmaster,requirements:["BING_WEBMASTER_API_KEY"],note:"The API key belongs to a Bing Webmaster user; each website must be added and verified there."},
-    {id:"microsoft-ads",name:"Microsoft Advertising",configured:microsoftAds,requirements:["MICROSOFT_ADS_CLIENT_ID","MICROSOFT_ADS_CLIENT_SECRET","MICROSOFT_ADS_REFRESH_TOKEN","MICROSOFT_ADS_DEVELOPER_TOKEN"],note:"Requires Microsoft OAuth consent, a refresh token and an approved Microsoft Advertising developer token."}
-  ],connectionTested:false,message:"Configuration readiness only. Live API authentication and data sync have not yet been tested."});
+    {id:"google-search-console",name:"Google Search Console",configured:searchConsole,requirements:["GOOGLE_SEARCH_CONSOLE_CLIENT_ID","GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET","GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN","GOOGLE_SEARCH_CONSOLE_SITE_URL"],note:"Free organic search performance and sitemap submission. Requires verified Zuri property and OAuth webmasters scope."},
+    {id:"google-business-profile",name:"Google Business Profile",configured:businessProfile,requirements:["Google API approval","GOOGLE_BUSINESS_PROFILE_API_APPROVED","GOOGLE_BUSINESS_PROFILE_REFRESH_TOKEN"],note:"Free business updates on Google Search and Maps. Google must approve API access and Zuri must own or be authorised to manage the verified profile. Not connected until those requirements are met."}
+  ],paidAdvertisingEnabled:false,connectionTested:false,message:"Organic Google tools only. Search Console configuration is tested when a live report is requested; Business Profile remains approval-gated. No paid advertising, campaign budgets or ad spend are enabled."});
 }
