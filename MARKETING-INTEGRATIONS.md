@@ -1,48 +1,44 @@
-# Marketing platform connections
+# Zuri free Google organic marketing
 
-This project keeps marketing records in its existing Cloudflare D1 database. Do not add Railway or replace the existing database bindings.
+This integration is organic-search only. It does not enable Google Ads, paid placement, ad budgets, audience uploads or automated direct marketing.
 
-## Platforms shown in the admin control centre
+## Admin screens
 
-- Google Search Console: search performance, queries, pages, sitemaps and indexing.
-- Bing Webmaster Tools: search performance, crawl/indexing information and sitemaps.
-- Google Ads: campaign reporting, budgets and conversions.
-- Microsoft Advertising: campaign reporting, budgets and conversions.
+- `/admin-marketing.html` — existing Zuri Marketing Control Centre.
+- `/admin-google-organic.html` — Google Search Console performance and sitemap workspace.
+- `/api/admin/marketing/google-search-console` — administrator-only Google API proxy.
+- `/api/admin/marketing/integrations` — organic integration readiness.
 
-## Cloudflare Pages secrets and variables
+All endpoints require the existing Zuri administrator session and same-origin requests. Google tokens are only read server-side from Cloudflare Pages secrets.
 
-Set secrets separately in **Preview** and **Production** for each Pages project. Never commit credentials or paste them into source code.
+## Google Search Console setup
 
-| Variable | Type | Purpose |
-|---|---|---|
-| `GOOGLE_CLIENT_ID` | Variable | Google OAuth web client ID |
-| `GOOGLE_CLIENT_SECRET` | Secret | Google OAuth client secret |
-| `GOOGLE_REFRESH_TOKEN` | Secret | Offline OAuth grant with both Search Console and Google Ads scopes |
-| `GOOGLE_ADS_API_ENABLED` | Variable | Set to `true` after enabling Google Ads API and obtaining API access for the same Google Cloud project |
-| `BING_WEBMASTER_API_KEY` | Secret | Bing Webmaster Tools API key |
-| `MICROSOFT_ADS_CLIENT_ID` | Variable | Microsoft Entra application client ID |
-| `MICROSOFT_ADS_CLIENT_SECRET` | Secret | Microsoft Entra application client secret |
-| `MICROSOFT_ADS_REFRESH_TOKEN` | Secret | Microsoft Advertising OAuth refresh token |
-| `MICROSOFT_ADS_DEVELOPER_TOKEN` | Secret | Microsoft Advertising developer token |
+1. Verify `https://zurilogisticsgroup.co.za/` in Google Search Console.
+2. In Google Cloud Console, create/select a project and enable the Search Console API.
+3. Create OAuth 2.0 credentials. Authorise the Google account that has access to the Zuri property.
+4. Generate an offline refresh token with `https://www.googleapis.com/auth/webmasters`. This scope supports both read-only search performance reports and sitemap submission. Do not use the Google Ads `adwords` scope.
+5. Add these secrets to the Zuri Cloudflare Pages project in Production (and Preview when required):
+   - `GOOGLE_SEARCH_CONSOLE_CLIENT_ID`
+   - `GOOGLE_SEARCH_CONSOLE_CLIENT_SECRET`
+   - `GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN`
+6. Add these non-secret variables:
+   - `GOOGLE_SEARCH_CONSOLE_SITE_URL` — exact Search Console property URL, e.g. `https://zurilogisticsgroup.co.za/`
+   - `GOOGLE_SEARCH_CONSOLE_SITEMAP_URL` — e.g. `https://zurilogisticsgroup.co.za/sitemap.xml`
+7. Redeploy Cloudflare Pages, sign in as Zuri administrator, open Google Organic Growth Centre and request a live report.
 
-## OAuth permissions
+The Search Console API may return finalised data with a delay. Submitting a sitemap does not guarantee that Google will crawl or index every URL. This application deliberately does not use the Indexing API for ordinary company or marketplace pages.
 
-The Google OAuth grant must include both:
-- `https://www.googleapis.com/auth/webmasters.readonly`
-- `https://www.googleapis.com/auth/adwords`
+## Google Business Profile publishing
 
-Use offline access so the service can refresh access tokens. The Google account must have appropriate access to each Search Console property and Ads customer account. Enable the Search Console API and Google Ads API in the same Google Cloud project.
+Automated Business Profile posts are not enabled by this change. Google requires the developer project to request and receive Business Profile API access, an authorised and verified Zuri Business Profile, and OAuth consent with the `business.manage` scope. API access is not public or automatic. Only after Google's approval and a separate tested implementation should publication be enabled. Keep posting behind explicit administrator approval.
 
-For Microsoft Advertising, register a web application in Microsoft Entra, configure the exact callback URL used by the eventual OAuth handler, and request user consent for the Microsoft Advertising API. A valid Microsoft Advertising developer token is also required.
+Official setup: https://developers.google.com/my-business/content/prereqs
+Official posts API: https://developers.google.com/my-business/content/posts-data
 
-For Bing Webmaster Tools, generate the API key from the Bing Webmaster Tools account and verify each site in that account before requesting site data.
+## Security
 
-## Current implementation boundary
-
-The admin page currently reports whether the required configuration values exist. This is a **configuration-readiness check only**. It does not yet perform OAuth callbacks, token refresh, live account verification, reporting sync, campaign edits or budget changes. Those require the authenticated integration handlers and a successful end-to-end test.
-
-Do not treat a green/configured status as proof of a working connection. Keep all campaign creation, publication, spend changes and audience uploads behind explicit administrator approval. Store tokens only as Cloudflare secrets or encrypted server-side records; never expose them to browser JavaScript.
-
-## Security and compliance
-
-Use least-privilege scopes, rotate any credential that may have been exposed, retain audit logs for account actions, and apply POPIA data minimisation, purpose limitation, retention and opt-out controls. Never upload contact lists or create audiences without a separately reviewed lawful basis and explicit approval.
+- Never commit OAuth client secrets or refresh tokens.
+- Keep secrets in Cloudflare Pages settings, not browser JavaScript.
+- Use only an account authorised to manage the Zuri Search Console property and Business Profile.
+- Rotate any credential that may have been exposed.
+- Keep personal data minimised and respect POPIA and Google's API policies.
